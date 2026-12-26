@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Services\NursingAccess;
 use App\Services\HospitalActivityRecorder;
+use App\Services\VitalMeasurements;
 
 class VitalSignController extends Controller
 {
@@ -21,7 +22,12 @@ class VitalSignController extends Controller
                 ->where('is_active', true)
                 ->orderByDesc('is_primary')
                 ->orderBy('label_en')
-                ->get(),
+                ->get()->map(function ($type) {
+                    $limits = VitalMeasurements::rules($type);
+                    return [...$type->toArray(), 'default_unit'=>$limits['unit'] ?? $type->default_unit,
+                        'supports_secondary_value'=>$type->code === 'blood_pressure' || $type->supports_secondary_value,
+                        'validation'=>$limits];
+                }),
         ]);
     }
 
@@ -82,7 +88,8 @@ class VitalSignController extends Controller
             'measured_at' => 'required|date|before_or_equal:now',
             'requires_review' => 'sometimes|boolean',
             'notes' => 'nullable|string',
-        ]);
+            'nursing_round' => 'nullable|in:first,second,extra',
+        ], ['measured_at.before_or_equal'=>'وقت القياس لا يمكن أن يكون بالمستقبل.', 'measured_at.date'=>'اختاري تاريخًا ووقتًا صالحين للقياس.']);
 
         return DB::transaction(function () use ($request, $data) {
         $admission = Admission::lockForUpdate()->findOrFail($data['admission_id']);
@@ -96,7 +103,7 @@ class VitalSignController extends Controller
             ], 422);
         }
 
-        if (empty($data['unit']) && empty($type->default_unit)) {
+        if (empty($data['unit']) && empty($type->default_unit) && !VitalMeasurements::rules($type)) {
             return response()->json([
                 'success' => false,
                 'message' => 'A unit is required for this vital type.',
@@ -110,18 +117,9 @@ class VitalSignController extends Controller
             ], 409);
         }
 
-        if ($type->supports_secondary_value && !isset($data['secondary_value'])) {
-            return response()->json([
-                'success' => false,
-                'message' => 'A second value is required for this vital type.',
-            ], 422);
-        }
-
-        if (!$type->supports_secondary_value && isset($data['secondary_value'])) {
-            return response()->json([
-                'success' => false,
-                'message' => 'This vital type does not use a second value.',
-            ], 422);
+        $data = VitalMeasurements::validate($type, $data);
+        if (\Carbon\Carbon::parse($data['measured_at'])->lt($admission->admission_date)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['measured_at'=>'وقت القياس يجب ألا يسبق دخول المريض للمستشفى.']);
         }
 
         if (!empty($data['care_task_id'])) {
@@ -137,7 +135,10 @@ class VitalSignController extends Controller
             }
         }
 
+        $round = $request->user()->role === 'nurse'
+            ? \App\Services\NursingRounds::assign($admission->id,$type->id,$data['measured_at'],$data['nursing_round'] ?? null) : [];
         $sign = VitalSign::create([
+            ...$round,
             'admission_id' => $admission->id,
             'recorded_by' => $request->user()->id,
             'care_task_id' => $data['care_task_id'] ?? null,
@@ -151,7 +152,9 @@ class VitalSignController extends Controller
             'notes' => $data['notes'] ?? null,
         ]);
 
-        HospitalActivityRecorder::record($admission, $request->user()->id, 'vital_recorded', 'تم تسجيل علامة حيوية: '.$type->label_ar);
+        $reading = $sign->value.($sign->secondary_value === null ? '' : ' / '.$sign->secondary_value).' '.$sign->unit;
+        HospitalActivityRecorder::record($admission, $request->user()->id, 'vital_recorded', 'تم تسجيل '.$type->label_ar.': '.$reading
+            .' — وقت القياس: '.$sign->measured_at->format('Y-m-d H:i P'));
 
         return response()->json([
             'success' => true,

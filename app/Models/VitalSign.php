@@ -21,6 +21,7 @@ class VitalSign extends Model
         'measured_at',
         'requires_review',
         'notes',
+        'nursing_round', 'nursing_shift_code', 'nursing_shift_date',
     ];
 
     protected $casts = [
@@ -48,6 +49,11 @@ class VitalSign extends Model
     public function vitalType()
     {
         return $this->belongsTo(VitalType::class);
+    }
+
+    public function measurementType()
+    {
+        return $this->belongsTo(VitalType::class, 'vital_type_id');
     }
 
     public function notifications()

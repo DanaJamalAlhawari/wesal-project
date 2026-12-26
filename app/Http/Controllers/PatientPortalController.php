@@ -81,7 +81,8 @@ class PatientPortalController extends Controller
         $this->requireAccess($request, $patient, 'full');
         return response()->json(['success' => true, 'vital_signs' => VitalSign::query()
             ->whereHas('admission', fn ($q) => $q->where('patient_id', $patient->id))
-            ->select('id', 'vital_type', 'value', 'secondary_value', 'unit', 'measured_at')
+            ->with('measurementType:id,label_ar', 'recordedBy:id,first_name,last_name')
+            ->select('id', 'vital_type_id', 'recorded_by', 'vital_type', 'value', 'secondary_value', 'unit', 'measured_at', 'nursing_round', 'nursing_shift_code', 'nursing_shift_date')
             ->latest('measured_at')->paginate(15)]);
     }
 

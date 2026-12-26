@@ -17,3 +17,4 @@ Route::get('/backend-test', function () {
 });
 
 Route::view('/doctor', 'doctor')->name('doctor');
+Route::view('/nurse', 'nurse')->name('nurse');

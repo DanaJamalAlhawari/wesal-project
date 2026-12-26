@@ -156,11 +156,12 @@ class FollowUpController extends Controller
                 || $measured->lt($item->admission->discharge_date)
                 || ($item->starts_on && $measured->lt($item->starts_on))
                 || ($item->ends_on && $measured->gt($item->ends_on->copy()->endOfDay())), 422, 'Measurement time is outside the follow-up period.');
-            $twoValues = $item->vitalType->supports_secondary_value;
+            $twoValues = $item->vitalType->code === 'blood_pressure' || $item->vitalType->supports_secondary_value;
             abort_if($twoValues !== isset($data['secondary_value']), 422, 'This vital type requires a different number of values.');
+            $data = \App\Services\VitalMeasurements::validate($item->vitalType, [...$data, 'unit'=>$item->unit]);
             $family = $request->user() instanceof FamilyMember;
             $reading = FollowUpReading::create([
-                ...$data, 'follow_up_request_id' => $item->id, 'unit' => $item->unit,
+                ...$data, 'follow_up_request_id' => $item->id,
                 'family_member_id' => $family ? $request->user()->id : null,
                 'recorded_by' => $family ? null : $request->user()->id,
             ]);

@@ -105,6 +105,16 @@ class FollowUpTest extends TestCase
         $this->postJson('/api/family/follow-up-requests/'.$id.'/readings', [...$this->reading(), 'measured_at' => now()->addDay()->toIso8601String()])->assertUnprocessable();
     }
 
+    public function test_home_readings_use_the_same_type_specific_validation(): void
+    {
+        $id=$this->monitoring(); $this->asFamily();
+        $this->postJson('/api/family/follow-up-requests/'.$id.'/readings',[...$this->reading(),'value'=>1200])
+            ->assertUnprocessable()->assertJsonValidationErrors('value');
+        $this->postJson('/api/family/follow-up-requests/'.$id.'/readings',[...$this->reading(),'value'=>80,'secondary_value'=>120])
+            ->assertUnprocessable()->assertJsonValidationErrors('secondary_value');
+        $this->assertDatabaseCount('follow_up_readings',0);
+    }
+
     public function test_request_is_hidden_before_discharge_and_cannot_be_used(): void
     {
         $id = $this->monitoring(); DB::table('admissions')->update(['status' => 'admitted', 'discharge_date' => null]); $this->asFamily();

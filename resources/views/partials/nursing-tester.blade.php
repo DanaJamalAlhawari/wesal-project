@@ -39,24 +39,10 @@
     </form><h3>الأدوية المحفوظة — اختاري «تعديل الدواء» لتغيير وصفة</h3><button id="doctor-refresh-orders" type="button">تحديث الأدوية المحفوظة</button><div id="doctor-order-list"></div><div id="doctor-order-pages"></div><button id="doctor-refresh-doses">عرض جرعات المريض المختار</button><div id="doctor-dose-list"></div>
     <div id="medication-order-preview" hidden><h3>راجعي الوصفة والمواعيد قبل التأكيد</h3><p id="medication-order-summary"></p><div id="medication-order-times" style="max-height:300px;overflow:auto"></div><button id="confirm-medication-order">تثبيت الدواء</button></div>
 </section>
-<section id="nursing-dashboard" class="card" hidden>
-    <h2>الممرض — المرضى المتابَعون حسب الشفت</h2>
-    <button id="refresh-nursing">تحديث المرضى والشفتات</button><div id="nurse-shift-summary"></div><div id="nursing-patients"></div>
-    <div id="nursing-details" hidden>
-        <h3 id="nursing-patient-title"></h3><pre id="nursing-patient-info"></pre>
-        <h3>Checklist الأدوية — كل موعد جرعة بسجل مستقل</h3><div id="nursing-doses"></div><div id="nursing-dose-pages"></div>
-        <h3>Checklist وجبات اليوم</h3><div id="nursing-meals"></div>
-        <form id="nursing-vital-form">
-            <h3>تسجيل علامة حيوية</h3><label>نوع القياس<select id="nursing-vital-type" name="vital_type_id" required></select></label>
-            <label>القراءة<input type="number" min="0" max="9999999.999" step="0.001" name="value" required></label>
-            <label id="nursing-second-label" hidden>القراءة الثانية<input id="nursing-second" type="number" min="0" max="9999999.999" step="0.001" name="secondary_value" disabled></label>
-            <label>الوحدة<input id="nursing-unit" name="unit" maxlength="30" required></label>
-            <label>وقت القياس<input name="measured_at" type="datetime-local" required></label><button>تسجيل للمريض وإشعار العائلة</button>
-        </form>
-    </div>
-</section>
+@include('partials.nurse-patient-panel')
 <section id="hospital-family-timeline" class="card" hidden>
     <h2>متابعة رعاية المريض داخل المستشفى</h2><p>سجل الوجبات وإعطاء الأدوية والقياسات التي سجّلها الممرض.</p>
     <button id="refresh-hospital-history">تحديث السجل والإشعارات</button><div id="hospital-history"></div>
+    <h3>العلامات الحيوية في ملف المريض</h3><button id="refresh-profile-vitals" type="button">تحديث العلامات الحيوية</button><div id="profile-vital-list" class="nursing-checklist"></div><div id="profile-vital-pages"></div>
     <h3>الإشعارات داخل المنصة</h3><div id="hospital-notifications"></div>
 </section>
