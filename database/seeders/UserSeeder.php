@@ -39,7 +39,7 @@ class UserSeeder extends Seeder
                 'first_name' => 'Lina',
                 'last_name' => 'Khaled',
                 'email' => 'family@wisal.test',
-                'role' => 'family',
+                'role' => 'caregiver',
             ],
         ];
 

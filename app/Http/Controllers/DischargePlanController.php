@@ -16,10 +16,134 @@ class DischargePlanController extends Controller
         'approved_by',
         'status',
         'approved_at',
+        'updated_by',
+        'discharge_instructions',
+        'home_care_instructions',
+        'follow_up_notes',
         'planned_discharge_date',
         'created_at',
         'updated_at',
     ];
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'admission_id' => 'required|integer|exists:admissions,id',
+            'discharge_instructions' => 'nullable|string',
+            'home_care_instructions' => 'nullable|string',
+            'follow_up_notes' => 'nullable|string',
+            'planned_discharge_date' => 'nullable|date',
+        ]);
+
+        $admission = Admission::findOrFail($data['admission_id']);
+        if (!$this->canManageAdmission($request, $admission)) {
+            return $this->forbidden();
+        }
+
+        if ($admission->status !== 'admitted') {
+            return response()->json(['success' => false, 'message' => 'Only an active admission can have a discharge plan.'], 409);
+        }
+
+        if (DischargePlan::where('admission_id', $admission->id)->exists()) {
+            return response()->json(['success' => false, 'message' => 'This admission already has a discharge plan. Update the existing plan.'], 409);
+        }
+
+        $plan = DischargePlan::create([
+            ...$data,
+            'created_by' => $request->user()->id,
+            'updated_by' => $request->user()->id,
+            'status' => 'draft',
+        ]);
+
+        return response()->json(['success' => true, 'discharge_plan' => $plan], 201);
+    }
+
+    public function update(Request $request, DischargePlan $dischargePlan)
+    {
+        if (!$this->canManagePlan($request, $dischargePlan)) {
+            return $this->forbidden();
+        }
+
+        if ($dischargePlan->status === 'cancelled') {
+            return response()->json(['success' => false, 'message' => 'A cancelled plan cannot be edited.'], 409);
+        }
+
+        $data = $request->validate([
+            'discharge_instructions' => 'sometimes|nullable|string',
+            'home_care_instructions' => 'sometimes|nullable|string',
+            'follow_up_notes' => 'sometimes|nullable|string',
+            'planned_discharge_date' => 'sometimes|nullable|date',
+        ]);
+
+        $data['updated_by'] = $request->user()->id;
+        if ($dischargePlan->status === 'approved') {
+            $data['status'] = 'pending_approval';
+            $data['approved_by'] = null;
+            $data['approved_at'] = null;
+        }
+
+        $dischargePlan->update($data);
+
+        return response()->json(['success' => true, 'discharge_plan' => $dischargePlan->fresh()], 200);
+    }
+
+    public function submit(Request $request, DischargePlan $dischargePlan)
+    {
+        if (!$this->canManagePlan($request, $dischargePlan)) {
+            return $this->forbidden();
+        }
+
+        if ($dischargePlan->status !== 'draft') {
+            return response()->json(['success' => false, 'message' => 'Only a draft plan can be submitted for approval.'], 409);
+        }
+
+        $dischargePlan->update([
+            'status' => 'pending_approval',
+            'updated_by' => $request->user()->id,
+        ]);
+
+        return response()->json(['success' => true, 'discharge_plan' => $dischargePlan->fresh()]);
+    }
+
+    public function approve(Request $request, DischargePlan $dischargePlan)
+    {
+        if (!$this->canManagePlan($request, $dischargePlan)) {
+            return $this->forbidden();
+        }
+
+        if ($dischargePlan->status !== 'pending_approval') {
+            return response()->json(['success' => false, 'message' => 'Only a submitted plan can be approved.'], 409);
+        }
+
+        $dischargePlan->update([
+            'status' => 'approved',
+            'approved_by' => $request->user()->id,
+            'approved_at' => now(),
+            'updated_by' => $request->user()->id,
+        ]);
+
+        return response()->json(['success' => true, 'discharge_plan' => $dischargePlan->fresh()]);
+    }
+
+    public function cancel(Request $request, DischargePlan $dischargePlan)
+    {
+        if (!$this->canManagePlan($request, $dischargePlan)) {
+            return $this->forbidden();
+        }
+
+        if ($dischargePlan->status === 'cancelled') {
+            return response()->json(['success' => false, 'message' => 'This plan is already cancelled.'], 409);
+        }
+
+        $dischargePlan->update([
+            'status' => 'cancelled',
+            'approved_by' => null,
+            'approved_at' => null,
+            'updated_by' => $request->user()->id,
+        ]);
+
+        return response()->json(['success' => true, 'discharge_plan' => $dischargePlan->fresh()]);
+    }
 
     // Display all discharge plans
     public function index(Request $request)
@@ -428,5 +552,27 @@ class DischargePlanController extends Controller
                     'last_name'
                 ),
         ];
+    }
+
+    private function canManagePlan(Request $request, DischargePlan $plan): bool
+    {
+        return $this->canManageAdmission($request, $plan->admission);
+    }
+
+    private function canManageAdmission(Request $request, Admission $admission): bool
+    {
+        return $request->user()->role === 'admin'
+            || (
+                $request->user()->role === 'doctor'
+                && (int) $admission->doctor_id === (int) $request->user()->id
+            );
+    }
+
+    private function forbidden()
+    {
+        return response()->json([
+            'success' => false,
+            'message' => 'You do not have access to this discharge plan.',
+        ], 403);
     }
 }

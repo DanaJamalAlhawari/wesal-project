@@ -19,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        \App\Models\CareTask::observe(\App\Observers\CareNotificationObserver::class);
+        \App\Models\HomeCareTask::observe(\App\Observers\CareNotificationObserver::class);
+        \App\Models\Appointment::observe(\App\Observers\CareNotificationObserver::class);
+        \App\Models\ClinicalAlert::observe(\App\Observers\CareNotificationObserver::class);
+        \App\Models\DischargePlan::observe(\App\Observers\CareNotificationObserver::class);
     }
 }

@@ -12,6 +12,7 @@ class DischargePlan extends Model
     protected $fillable = [
         'admission_id',
         'created_by',
+        'updated_by',
         'approved_by',
         'discharge_instructions',
         'home_care_instructions',
@@ -39,6 +40,11 @@ class DischargePlan extends Model
     public function approvedBy()
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 
     public function appointments()

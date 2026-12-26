@@ -22,6 +22,7 @@ class PatientCaregiverController extends Controller
             'caregiver_id' => 'nullable|integer|exists:users,id',
             'access_level' => 'nullable|in:basic,limited,full',
             'is_active' => 'nullable|boolean',
+            'can_invite_members' => 'nullable|boolean',
             'per_page' => 'nullable|integer|min:1|max:100',
         ]);
 
@@ -63,7 +64,8 @@ class PatientCaregiverController extends Controller
         foreach ([
             'patient_id',
             'caregiver_id',
-            'access_level'
+            'access_level',
+            'can_invite_members',
         ] as $field) {
 
             if ($request->filled($field)) {
@@ -112,7 +114,7 @@ class PatientCaregiverController extends Controller
                 'required',
                 'integer',
                 Rule::exists('users', 'id')
-                    ->where('role', 'family')
+                    ->where('role', 'caregiver')
                     ->where('status', 'active')
                     ->whereNull('deleted_at'),
             ],
@@ -122,6 +124,9 @@ class PatientCaregiverController extends Controller
 
             'access_level' =>
                 'sometimes|in:basic,limited,full',
+
+            'can_invite_members' =>
+                'sometimes|boolean',
 
             'valid_from' =>
                 'nullable|date',
@@ -142,7 +147,7 @@ class PatientCaregiverController extends Controller
 
             // Validate caregiver account
             $caregiver = User::query()
-                ->where('role', 'family')
+                ->where('role', 'caregiver')
                 ->where('status', 'active')
                 ->lockForUpdate()
                 ->findOrFail($validated['caregiver_id']);
@@ -170,6 +175,22 @@ class PatientCaregiverController extends Controller
             );
 
             // Create authorization
+            $canInviteMembers =
+                $validated['can_invite_members'] ?? false;
+
+            if ($canInviteMembers) {
+                $firstCaregiverLinkExists = PatientCaregiver::query()
+                    ->where('patient_id', $patient->id)
+                    ->exists();
+
+                if ($firstCaregiverLinkExists) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Only the first caregiver linked to a patient can be allowed to invite other members.',
+                    ], 422);
+                }
+            }
+
             $link = PatientCaregiver::create([
                 'patient_id' => $patient->id,
                 'caregiver_id' => $caregiver->id,
@@ -184,6 +205,7 @@ class PatientCaregiverController extends Controller
                 'valid_from' => $validFrom,
                 'valid_until' => $validUntil,
                 'is_active' => true,
+                'can_invite_members' => $canInviteMembers,
             ]);
 
             return response()->json([
@@ -232,6 +254,9 @@ class PatientCaregiverController extends Controller
 
             'is_active' =>
                 'sometimes|required|boolean',
+
+            'can_invite_members' =>
+                'sometimes|required|boolean',
         ]);
 
         return DB::transaction(function () use (
@@ -264,7 +289,7 @@ class PatientCaregiverController extends Controller
 
                 $caregiverExists = User::query()
                     ->whereKey($patientCaregiver->caregiver_id)
-                    ->where('role', 'family')
+                    ->where('role', 'caregiver')
                     ->where('status', 'active')
                     ->exists();
 
@@ -285,6 +310,20 @@ class PatientCaregiverController extends Controller
                     throw ValidationException::withMessages([
                         'valid_until' => [
                             'An active authorization cannot have an expired end date.'
+                        ],
+                    ]);
+                }
+            }
+
+            if (!empty($validated['can_invite_members'])) {
+                $firstLinkId = PatientCaregiver::query()
+                    ->where('patient_id', $patientCaregiver->patient_id)
+                    ->min('id');
+
+                if ((int) $firstLinkId !== (int) $patientCaregiver->id) {
+                    throw ValidationException::withMessages([
+                        'can_invite_members' => [
+                            'Only the first caregiver linked to a patient can be allowed to invite other members.',
                         ],
                     ]);
                 }
@@ -391,7 +430,7 @@ class PatientCaregiverController extends Controller
             && $link->caregiver !== null
             && !$link->caregiver->trashed()
 
-            && $link->caregiver->role === 'family'
+            && $link->caregiver->role === 'caregiver'
             && $link->caregiver->status === 'active';
 
         $link->setAttribute(

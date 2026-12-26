@@ -102,7 +102,7 @@ class DemoDataSeeder extends Seeder
                 ->firstOrFail();
 
             $family = User::where('email', 'family@wisal.test')
-                ->where('role', 'family')
+                ->where('role', 'caregiver')
                 ->where('status', 'active')
                 ->firstOrFail();
 
@@ -126,7 +126,7 @@ class DemoDataSeeder extends Seeder
 
             for ($i = 2; $i <= 15; $i++) {
                 $families->push(
-                    $this->createUser('family', $i)
+                    $this->createUser('caregiver', $i)
                 );
             }
 

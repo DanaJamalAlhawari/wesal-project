@@ -97,7 +97,8 @@ class DashboardController extends Controller
                 'doctors' => User::where('role', 'doctor')->count(),
                 'nurses' => User::where('role', 'nurse')->count(),
                 'patient_accounts' => User::where('role', 'patient')->count(),
-                'family_accounts' => User::where('role', 'family')->count(),
+                'family_accounts' => User::where('role', 'caregiver')->count(),
+                'caregiver_accounts' => User::where('role', 'caregiver')->count(),
 
                 'active_doctors' => User::where('role', 'doctor')
                     ->where('status', 'active')->count(),

@@ -81,6 +81,16 @@ class Patient extends Model
         return $this->hasMany(AiAnalysis::class);
     }
 
+    public function clinicalAlerts()
+    {
+        return $this->hasMany(ClinicalAlert::class);
+    }
+
+    public function caregiverInvitations()
+    {
+        return $this->hasMany(CaregiverInvitation::class);
+    }
+
     // Accessor
     public function getFullNameAttribute(): string
     {

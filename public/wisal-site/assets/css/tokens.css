@@ -1,0 +1,138 @@
+/* ==========================================================================
+   WISAL | DESIGN TOKENS (tokens.css)
+   Bright, Welcoming, Calm, Modern Medical Aesthetic
+   Inspired by Samsung Medical Center & Relive Medical
+   ========================================================================== */
+
+:root {
+    /* ----------------------------------------------------------------------
+       1. PRIMARY HEALTHCARE BRAND (Turquoise / Teal)
+       ---------------------------------------------------------------------- */
+    --wisal-primary: #14C8BE;            /* Vibrant signature medical turquoise */
+    --wisal-primary-hover: #0FB1A8;      /* Interactive hover state */
+    --wisal-primary-dark: #0A827B;       /* Deep teal for high contrast */
+    --wisal-primary-light: #54C7BC;      /* Original legacy turquoise accent */
+    --wisal-primary-tint: #E8FAF8;       /* Very soft mint tint for active cards */
+    --wisal-mint-subtle: #F0FBF9;        /* Subtle table/hover background */
+
+    /* ----------------------------------------------------------------------
+       2. SECONDARY CLINICAL BLUE (Medical Ice & Soft Sky)
+       ---------------------------------------------------------------------- */
+    --wisal-secondary: #0284C7;          /* Clinical focus & blue accents */
+    --wisal-sky-soft: #DCEFF4;           /* Soft medical blue pill backgrounds */
+    --wisal-sky-tint: #F0F7FA;           /* Light cool background tone */
+
+    /* ----------------------------------------------------------------------
+       3. SURFACES & CANVAS (Bright, Airy, Anti-Gloomy)
+       ---------------------------------------------------------------------- */
+    --wisal-bg-canvas: #F8FBFC;          /* Main application background */
+    --wisal-bg-surface: #FFFFFF;         /* Card, modal, panel surfaces */
+    --wisal-bg-surface-elevated: #FFFFFF;/* Elevated dropdowns & popovers */
+    --wisal-bg-muted: #F1F5F7;           /* Neutral input and section fills */
+    --wisal-bg-card-hover: #F6FCFB;      /* Interactive card hover */
+
+    /* ----------------------------------------------------------------------
+       4. TYPOGRAPHY COLORS (Deep Navy Slate & Accessible Grays)
+       ---------------------------------------------------------------------- */
+    --wisal-text-primary: #1D3340;       /* High-contrast warm navy for headings & body */
+    --wisal-text-secondary: #536B78;     /* Slate for metadata, labels, and descriptions */
+    --wisal-text-muted: #889DA8;         /* Timestamps, disabled placeholders */
+    --wisal-text-inverse: #FFFFFF;       /* Pure white on dark or teal buttons */
+    --wisal-text-link: #0E9F97;          /* Accessible interactive link color */
+
+    /* ----------------------------------------------------------------------
+       5. BORDERS & DIVIDERS
+       ---------------------------------------------------------------------- */
+    --wisal-border-subtle: #E3ECEE;      /* Clean, crisp card borders */
+    --wisal-border-medium: #CFDDE0;      /* Input outlines and table headers */
+    --wisal-border-focus: #14C8BE;       /* Accessible active ring */
+
+    /* ----------------------------------------------------------------------
+       6. CLINICAL STATUS & SEVERITY TOKENS (WCAG AA Compliant)
+       ---------------------------------------------------------------------- */
+    /* Normal / Stable / Completed / Success */
+    --wisal-status-normal: #10B981;
+    --wisal-status-normal-bg: #ECFDF5;
+    --wisal-status-normal-border: #A7F3D0;
+    --wisal-status-normal-text: #065F46;
+
+    /* Warning / Pending / Due Soon */
+    --wisal-status-warning: #F59E0B;
+    --wisal-status-warning-bg: #FFFBEB;
+    --wisal-status-warning-border: #FDE68A;
+    --wisal-status-warning-text: #92400E;
+
+    /* Critical / Clinical Alert / High Risk */
+    --wisal-status-critical: #EF4444;
+    --wisal-status-critical-bg: #FEF2F2;
+    --wisal-status-critical-border: #FECACA;
+    --wisal-status-critical-text: #991B1B;
+
+    /* AI Care Insights / Advisory */
+    --wisal-status-ai: #6366F1;
+    --wisal-status-ai-bg: #EEF2FF;
+    --wisal-status-ai-border: #C7D2FE;
+    --wisal-status-ai-text: #3730A3;
+
+    /* Info / Standard Event */
+    --wisal-status-info: #0284C7;
+    --wisal-status-info-bg: #F0F9FF;
+    --wisal-status-info-border: #BAE6FD;
+    --wisal-status-info-text: #075985;
+
+    /* ----------------------------------------------------------------------
+       7. TYPOGRAPHY STACK
+       ---------------------------------------------------------------------- */
+    --wisal-font-en: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --wisal-font-heading: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    --wisal-font-ar: 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
+
+    /* ----------------------------------------------------------------------
+       8. ELEVATION & SHADOWS
+       ---------------------------------------------------------------------- */
+    --wisal-shadow-xs: 0 1px 3px rgba(29, 51, 64, 0.04);
+    --wisal-shadow-sm: 0 2px 8px rgba(29, 51, 64, 0.05);
+    --wisal-shadow-card: 0 4px 20px rgba(29, 51, 64, 0.05);
+    --wisal-shadow-card-hover: 0 8px 28px rgba(20, 200, 190, 0.12);
+    --wisal-shadow-dropdown: 0 10px 30px rgba(29, 51, 64, 0.08);
+    --wisal-shadow-modal: 0 20px 50px rgba(29, 51, 64, 0.16);
+
+    /* ----------------------------------------------------------------------
+       9. RADII & SHAPES
+       ---------------------------------------------------------------------- */
+    --wisal-radius-xs: 6px;
+    --wisal-radius-sm: 10px;
+    --wisal-radius-md: 14px;
+    --wisal-radius-lg: 20px;
+    --wisal-radius-xl: 28px;
+    --wisal-radius-pill: 9999px;
+
+    /* ----------------------------------------------------------------------
+       10. SPACING SCALE
+       ---------------------------------------------------------------------- */
+    --wisal-space-2: 2px;
+    --wisal-space-4: 4px;
+    --wisal-space-8: 8px;
+    --wisal-space-12: 12px;
+    --wisal-space-16: 16px;
+    --wisal-space-20: 20px;
+    --wisal-space-24: 24px;
+    --wisal-space-32: 32px;
+    --wisal-space-40: 40px;
+    --wisal-space-48: 48px;
+
+    /* ----------------------------------------------------------------------
+       11. LAYOUT DIMENSIONS
+       ---------------------------------------------------------------------- */
+    --wisal-sidebar-width: 260px;
+    --wisal-sidebar-collapsed: 76px;
+    --wisal-topbar-height: 72px;
+    --wisal-container-max: 1400px;
+
+    /* ----------------------------------------------------------------------
+       12. TRANSITIONS
+       ---------------------------------------------------------------------- */
+    --wisal-transition-fast: 0.15s ease;
+    --wisal-transition-normal: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    --wisal-transition-slow: 0.4s ease;
+}

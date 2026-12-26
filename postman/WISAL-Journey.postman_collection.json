@@ -1,0 +1,4404 @@
+{
+  "info": {
+    "name": "WISAL - Full patient journey (fake data)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Creates synthetic records with a unique run suffix. Set admin_password before running. Records remain for inspection. No AI calls."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api"
+    },
+    {
+      "key": "admin_email",
+      "value": "admin@wisal.test"
+    },
+    {
+      "key": "admin_password",
+      "value": ""
+    },
+    {
+      "key": "run",
+      "value": "1798292645943"
+    },
+    {
+      "key": "test_password",
+      "value": "WisalTest@123"
+    },
+    {
+      "key": "now",
+      "value": "2026-12-26T13:44:05.942Z"
+    },
+    {
+      "key": "tomorrow",
+      "value": "2026-12-27T13:44:05.942Z"
+    },
+    {
+      "key": "today",
+      "value": "2026-12-26"
+    }
+  ],
+  "item": [
+    {
+      "name": "Unauthenticated dashboard denied",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Unauthenticated dashboard denied\", () => pm.response.to.have.status(401));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{admin_email}}\",\"password\":\"{{admin_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Admin login\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('admin_token', pm.response.json().token);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create fake doctor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"first_name\":\"Postman\",\"last_name\":\"Test {{run}}\",\"email\":\"doctor.{{run}}@example.test\",\"password\":\"{{test_password}}\",\"password_confirmation\":\"{{test_password}}\",\"role\":\"doctor\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create fake doctor\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('doctor_id', pm.response.json().user.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "doctor login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"doctor.{{run}}@example.test\",\"password\":\"{{test_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"doctor login\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('doctor_token', pm.response.json().token);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create fake nurse",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"first_name\":\"Postman\",\"last_name\":\"Test {{run}}\",\"email\":\"nurse.{{run}}@example.test\",\"password\":\"{{test_password}}\",\"password_confirmation\":\"{{test_password}}\",\"role\":\"nurse\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create fake nurse\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('nurse_id', pm.response.json().user.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "nurse login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"nurse.{{run}}@example.test\",\"password\":\"{{test_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"nurse login\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('nurse_token', pm.response.json().token);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create fake patient",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"first_name\":\"Postman\",\"last_name\":\"Test {{run}}\",\"email\":\"patient.{{run}}@example.test\",\"password\":\"{{test_password}}\",\"password_confirmation\":\"{{test_password}}\",\"role\":\"patient\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create fake patient\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('patient_id', pm.response.json().user.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "patient login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"patient.{{run}}@example.test\",\"password\":\"{{test_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"patient login\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('patient_token', pm.response.json().token);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create fake caregiver",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"first_name\":\"Postman\",\"last_name\":\"Test {{run}}\",\"email\":\"caregiver.{{run}}@example.test\",\"password\":\"{{test_password}}\",\"password_confirmation\":\"{{test_password}}\",\"role\":\"caregiver\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create fake caregiver\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('caregiver_id', pm.response.json().user.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "caregiver login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"caregiver.{{run}}@example.test\",\"password\":\"{{test_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"caregiver login\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('caregiver_token', pm.response.json().token);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create department",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/departments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman Test {{run}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create department\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('department_id', pm.response.json().department.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create room",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/rooms",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"department_id\":\"{{department_id}}\",\"room_number\":\"PM-{{run}}\",\"capacity\":1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create room\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('room_id', pm.response.json().room.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create patient profile",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/patients",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user_id\":\"{{patient_id}}\",\"medical_record_number\":\"PM-{{run}}\",\"first_name\":\"Fake\",\"last_name\":\"Postman\",\"date_of_birth\":\"2000-01-01\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create patient profile\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('profile_id', pm.response.json().patient.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create unrelated patient",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/patients",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"medical_record_number\":\"OTHER-{{run}}\",\"first_name\":\"Other\",\"last_name\":\"Fake\",\"date_of_birth\":\"2000-01-01\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create unrelated patient\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('other_id', pm.response.json().patient.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admit patient",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/admissions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"patient_id\":\"{{profile_id}}\",\"doctor_id\":\"{{doctor_id}}\",\"room_id\":\"{{room_id}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Admit patient\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('admission_id', pm.response.json().admission.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate admission blocked",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/admissions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"patient_id\":\"{{profile_id}}\",\"doctor_id\":\"{{doctor_id}}\",\"room_id\":\"{{room_id}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Duplicate admission blocked\", () => pm.response.to.have.status(409));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Discharge without plan blocked",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/admissions/{{admission_id}}/discharge",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Discharge without plan blocked\", () => pm.response.to.have.status(409));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doctor sees own patient",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/clinical/patients"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Doctor sees own patient\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create appointment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/appointments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"patient_id\":\"{{profile_id}}\",\"doctor_id\":\"{{doctor_id}}\",\"admission_id\":\"{{admission_id}}\",\"appointment_type\":\"Test follow-up\",\"title\":\"Synthetic appointment\",\"scheduled_at\":\"{{tomorrow}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create appointment\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('appointment_id', pm.response.json().appointment.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doctor sees appointments",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/clinical/appointments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Doctor sees appointments\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doctor completes appointment",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/clinical/appointments/{{appointment_id}}/complete",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"notes\":\"Synthetic test only\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Doctor completes appointment\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repeat appointment completion blocked",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/clinical/appointments/{{appointment_id}}/complete",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Repeat appointment completion blocked\", () => pm.response.to.have.status(409));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doctor cannot see unrelated patient",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/clinical/patients/{{other_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Doctor cannot see unrelated patient\", () => pm.response.to.have.status(403));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patient cannot access Admin dashboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patient_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Patient cannot access Admin dashboard\", () => pm.response.to.have.status(403));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patient cannot see unrelated patient",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patient_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/portal/patients/{{other_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Patient cannot see unrelated patient\", () => pm.response.to.have.status(403));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create doctor instruction",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/clinical-instructions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"admission_id\":\"{{admission_id}}\",\"title\":\"Postman sample instruction\",\"description\":\"Synthetic test only\",\"visible_to_patient\":true,\"visible_to_family\":true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create doctor instruction\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('instruction_id', pm.response.json().instruction.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assign nursing task",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/care-tasks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"admission_id\":\"{{admission_id}}\",\"clinical_instruction_id\":\"{{instruction_id}}\",\"assigned_nurse_id\":\"{{nurse_id}}\",\"title\":\"Postman sample task\",\"scheduled_at\":\"{{tomorrow}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Assign nursing task\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('task_id', pm.response.json().task.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nurse sees assigned patients",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/clinical/patients"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Nurse sees assigned patients\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nurse starts task",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/care-tasks/{{task_id}}/start",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Nurse starts task\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vital catalog",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/vital-types"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Vital catalog\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('bp_id', pm.response.json().vital_types.find(t => t.code === 'blood_pressure').id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "BP missing second value rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/vital-signs",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"admission_id\":\"{{admission_id}}\",\"vital_type_id\":\"{{bp_id}}\",\"value\":120,\"measured_at\":\"{{now}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"BP missing second value rejected\", () => pm.response.to.have.status(422));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Record synthetic BP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/vital-signs",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"admission_id\":\"{{admission_id}}\",\"care_task_id\":\"{{task_id}}\",\"vital_type_id\":\"{{bp_id}}\",\"value\":120,\"secondary_value\":80,\"unit\":\"mmHg\",\"measured_at\":\"{{now}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Record synthetic BP\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('vital_id', pm.response.json().vital_sign.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Record sample medication",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/medication-records",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"admission_id\":\"{{admission_id}}\",\"care_task_id\":\"{{task_id}}\",\"clinical_instruction_id\":\"{{instruction_id}}\",\"medication_name\":\"TEST ONLY\",\"dosage\":1,\"dosage_unit\":\"test-unit\",\"administered_at\":\"{{now}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Record sample medication\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doctor reads medication history",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/medication-records?admission_id={{admission_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Doctor reads medication history\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Medication overflow rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/medication-records",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"admission_id\":\"{{admission_id}}\",\"clinical_instruction_id\":\"{{instruction_id}}\",\"medication_name\":\"TEST ONLY\",\"dosage\":100000000,\"dosage_unit\":\"test-unit\",\"administered_at\":\"{{now}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Medication overflow rejected\", () => pm.response.to.have.status(422));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Future vital rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/vital-signs",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"admission_id\":\"{{admission_id}}\",\"vital_type_id\":\"{{bp_id}}\",\"value\":120,\"secondary_value\":80,\"unit\":\"mmHg\",\"measured_at\":\"{{tomorrow}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Future vital rejected\", () => pm.response.to.have.status(422));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Complete nurse task",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/care-tasks/{{task_id}}/complete",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"completion_notes\":\"Test complete\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Complete nurse task\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repeat completion blocked",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/care-tasks/{{task_id}}/complete",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Repeat completion blocked\", () => pm.response.to.have.status(409));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create manual alert",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/clinical-alerts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"admission_id\":\"{{admission_id}}\",\"vital_sign_id\":\"{{vital_id}}\",\"alert_code\":\"postman_test\",\"title\":\"Synthetic review request\",\"severity\":\"low\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create manual alert\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('alert_id', pm.response.json().clinical_alert.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nurse acknowledges alert",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/clinical-alerts/{{alert_id}}/acknowledge",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Nurse acknowledges alert\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doctor resolves alert",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/clinical-alerts/{{alert_id}}/resolve",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"resolution_notes\":\"Synthetic test resolved\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Doctor resolves alert\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Link basic caregiver",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/patient-caregivers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"patient_id\":\"{{profile_id}}\",\"caregiver_id\":\"{{caregiver_id}}\",\"relationship\":\"Test relative\",\"access_level\":\"basic\",\"can_invite_members\":true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Link basic caregiver\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('link_id', pm.response.json().patient_caregiver.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Basic sees profile",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/portal/patients/{{profile_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Basic sees profile\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Basic cannot see appointments",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/portal/patients/{{profile_id}}/appointments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Basic cannot see appointments\", () => pm.response.to.have.status(403));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grant limited",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/patient-caregivers/{{link_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"access_level\":\"limited\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Grant limited\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Limited sees appointments",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/portal/patients/{{profile_id}}/appointments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Limited sees appointments\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Limited cannot see vitals",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/portal/patients/{{profile_id}}/vital-signs"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Limited cannot see vitals\", () => pm.response.to.have.status(403));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grant full",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/patient-caregivers/{{link_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"access_level\":\"full\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Grant full\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Full sees instructions",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/portal/patients/{{profile_id}}/instructions"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Full sees instructions\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Full sees vital-signs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/portal/patients/{{profile_id}}/vital-signs"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Full sees vital-signs\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Full sees medication-records",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/portal/patients/{{profile_id}}/medication-records"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Full sees medication-records\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "First caregiver creates invitation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/patients/{{profile_id}}/caregiver-invitations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"invite.{{run}}@example.test\",\"relationship\":\"Test member\",\"access_level\":\"limited\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"First caregiver creates invitation\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('invite_token', pm.response.json().invitation_url.split('/').slice(-2)[0]);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accept caregiver invitation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/caregiver-invitations/{{invite_token}}/accept",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"first_name\":\"Invited\",\"last_name\":\"Test\",\"password\":\"{{test_password}}\",\"password_confirmation\":\"{{test_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Accept caregiver invitation\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.test('Invited member cannot invite',()=>pm.expect(pm.response.json().patient_caregiver.can_invite_members).to.eql(false));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invitation reuse blocked",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/caregiver-invitations/{{invite_token}}/accept",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"password\":\"{{test_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Invitation reuse blocked\", () => pm.response.to.have.status(404));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create discharge plan",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/discharge-plans",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"admission_id\":\"{{admission_id}}\",\"discharge_instructions\":\"Synthetic guidance\",\"home_care_instructions\":\"Test only\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create discharge plan\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('plan_id', pm.response.json().discharge_plan.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Submit plan",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/discharge-plans/{{plan_id}}/submit",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Submit plan\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Approve plan",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/discharge-plans/{{plan_id}}/approve",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Approve plan\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Edit requires approval again",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/discharge-plans/{{plan_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"follow_up_notes\":\"Updated test guidance\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Edit requires approval again\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.test('Approval cleared',()=>pm.expect(pm.response.json().discharge_plan.status).to.eql('pending_approval'));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unapproved discharge blocked",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/admissions/{{admission_id}}/discharge",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Unapproved discharge blocked\", () => pm.response.to.have.status(409));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reapprove plan",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/discharge-plans/{{plan_id}}/approve",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reapprove plan\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Discharge patient",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/admissions/{{admission_id}}/discharge",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Discharge patient\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Room released",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/rooms/{{room_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Room released\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.test('Bed released',()=>pm.expect(pm.response.json().available_beds).to.eql(1));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cannot restart hospital task after discharge",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/care-tasks/{{task_id}}/start",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Cannot restart hospital task after discharge\", () => pm.response.to.have.status(409));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create home care group",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/care-groups",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"patient_id\":\"{{profile_id}}\",\"discharge_plan_id\":\"{{plan_id}}\",\"name\":\"Postman home {{run}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create home care group\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('group_id', pm.response.json().care_group.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Caregiver cannot manage groups",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/care-groups",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"patient_id\":\"{{profile_id}}\",\"name\":\"Forbidden\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Caregiver cannot manage groups\", () => pm.response.to.have.status(403));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add caregiver group member",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/care-group-members",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"care_group_id\":\"{{group_id}}\",\"user_id\":\"{{caregiver_id}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Add caregiver group member\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('member_id', pm.response.json().care_group_member.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assign home care task",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/home-care-tasks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"care_group_id\":\"{{group_id}}\",\"assigned_member_id\":\"{{member_id}}\",\"title\":\"Synthetic home task\",\"scheduled_at\":\"{{tomorrow}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Assign home care task\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('home_id', pm.response.json().home_care_task.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Caregiver sees own task",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/my/home-care-tasks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Caregiver sees own task\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Caregiver starts home task",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/my/home-care-tasks/{{home_id}}/start",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Caregiver starts home task\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Caregiver completes home task",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/my/home-care-tasks/{{home_id}}/complete",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Caregiver completes home task\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Caregiver cannot assign tasks",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/home-care-tasks/{{home_id}}/assign",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"assigned_member_id\":\"{{member_id}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Caregiver cannot assign tasks\", () => pm.response.to.have.status(403));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patient reads approved plan",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patient_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/portal/patients/{{profile_id}}/discharge-plans"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Patient reads approved plan\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin reads own notifications",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/my/notifications"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"admin reads own notifications\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "doctor reads own notifications",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/my/notifications"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"doctor reads own notifications\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "nurse reads own notifications",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/my/notifications"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"nurse reads own notifications\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "patient reads own notifications",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patient_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/my/notifications"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"patient reads own notifications\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "caregiver reads own notifications",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/my/notifications"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"caregiver reads own notifications\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin dashboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Admin dashboard\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin dashboard/statistics",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/dashboard/statistics"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Admin dashboard/statistics\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin dashboard/charts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/dashboard/charts"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Admin dashboard/charts\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin dashboard/reports?date_from={{today}}&date_to={{today}}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/dashboard/reports?date_from={{today}}&date_to={{today}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Admin dashboard/reports?date_from={{today}}&date_to={{today}}\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin dashboard/recent-activities",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/dashboard/recent-activities"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Admin dashboard/recent-activities\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin dashboard/operational-alerts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/dashboard/operational-alerts"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Admin dashboard/operational-alerts\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin dashboard/staff-workload",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/dashboard/staff-workload"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Admin dashboard/staff-workload\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin patients/{{profile_id}}/journey",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/patients/{{profile_id}}/journey"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Admin patients/{{profile_id}}/journey\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Report requires dates",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/dashboard/reports"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Report requires dates\", () => pm.response.to.have.status(422));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Report reversed dates rejected",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/dashboard/reports?date_from=2026-02-01&date_to=2026-01-01"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Report reversed dates rejected\", () => pm.response.to.have.status(422));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revoke caregiver",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/patient-caregivers/{{link_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Revoke caregiver\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revoked access blocked",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/portal/patients/{{profile_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Revoked access blocked\", () => pm.response.to.have.status(403));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revoked task list empty",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/my/home-care-tasks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Revoked task list empty\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.test('No tasks after revocation',()=>pm.expect(pm.response.json().home_care_tasks.data).to.have.length(0));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "doctor logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/logout",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"doctor logout\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "nurse logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/logout",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"nurse logout\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "patient logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{patient_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/logout",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"patient logout\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "caregiver logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/logout",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"caregiver logout\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logged out token denied",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{caregiver_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/profile"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Logged out token denied\", () => pm.response.to.have.status(401));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/logout",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Admin logout\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.info.requestName === 'Unauthenticated dashboard denied') {",
+          "const now = new Date(); pm.collectionVariables.set('run', Date.now().toString());",
+          "pm.collectionVariables.set('now', now.toISOString()); pm.collectionVariables.set('today', now.toISOString().slice(0,10));",
+          "pm.collectionVariables.set('tomorrow', new Date(+now+86400000).toISOString());",
+          "}"
+        ]
+      }
+    }
+  ]
+}

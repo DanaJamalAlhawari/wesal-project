@@ -24,6 +24,7 @@ class Notification extends Model
         'vital_sign_id',
         'ai_analysis_id',
         'discharge_plan_id',
+        'clinical_alert_id',
         'read_at',
     ];
 
@@ -69,6 +70,11 @@ class Notification extends Model
     public function dischargePlan()
     {
         return $this->belongsTo(DischargePlan::class);
+    }
+
+    public function clinicalAlert()
+    {
+        return $this->belongsTo(ClinicalAlert::class);
     }
 
     public function isRead(): bool

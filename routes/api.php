@@ -16,6 +16,44 @@ use App\Http\Controllers\CareGroupMemberController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\DischargePlanController;
 use App\Http\Controllers\HomeCareTaskController;
+use App\Http\Controllers\CaregiverInvitationController;
+use App\Http\Controllers\CareTaskController;
+use App\Http\Controllers\ClinicalInstructionController;
+use App\Http\Controllers\MedicationRecordController;
+use App\Http\Controllers\VitalSignController;
+use App\Http\Controllers\ClinicalAlertController;
+use App\Http\Controllers\PatientPortalController;
+use App\Http\Controllers\MyNotificationController;
+use App\Http\Controllers\ClinicalPortalController;
+
+Route::middleware(['auth:sanctum', 'role:doctor,nurse'])->prefix('clinical')->group(function () {
+    Route::get('/patients', [ClinicalPortalController::class, 'patients']);
+    Route::get('/patients/{patient}', [ClinicalPortalController::class, 'showPatient']);
+    Route::get('/admissions', [ClinicalPortalController::class, 'admissions']);
+    Route::get('/appointments', [ClinicalPortalController::class, 'appointments']);
+});
+Route::patch('/clinical/appointments/{appointment}/complete', [ClinicalPortalController::class, 'completeAppointment'])
+    ->middleware(['auth:sanctum', 'role:doctor']);
+Route::middleware(['auth:sanctum', 'role:doctor'])->group(function () {
+    Route::get('/clinical/discharge-plans', [ClinicalPortalController::class, 'dischargePlans']);
+    Route::get('/clinical/discharge-plans/{dischargePlan}', [ClinicalPortalController::class, 'showDischargePlan']);
+});
+
+Route::middleware(['auth:sanctum', 'role:admin,doctor,nurse,patient,caregiver'])->group(function () {
+    Route::get('/my/notifications', [MyNotificationController::class, 'index']);
+    Route::patch('/my/notifications/{notification}/read', [MyNotificationController::class, 'read']);
+});
+
+Route::middleware(['auth:sanctum', 'role:patient,caregiver'])->prefix('portal')->group(function () {
+    Route::get('/patients', [PatientPortalController::class, 'index']);
+    Route::get('/patients/{patient}', [PatientPortalController::class, 'show']);
+    Route::get('/patients/{patient}/appointments', [PatientPortalController::class, 'appointments']);
+    Route::get('/patients/{patient}/discharge-plans', [PatientPortalController::class, 'dischargePlans']);
+    Route::get('/patients/{patient}/home-care-tasks', [PatientPortalController::class, 'tasks']);
+    Route::get('/patients/{patient}/instructions', [PatientPortalController::class, 'instructions']);
+    Route::get('/patients/{patient}/vital-signs', [PatientPortalController::class, 'vitals']);
+    Route::get('/patients/{patient}/medication-records', [PatientPortalController::class, 'medications']);
+});
 
 // ==========================================
 // PUBLIC ROUTES
@@ -24,18 +62,37 @@ use App\Http\Controllers\HomeCareTaskController;
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:5,1');
 
+Route::post(
+    '/caregiver-invitations/{token}/accept',
+    [CaregiverInvitationController::class, 'accept']
+)->middleware('throttle:8,1');
+
+Route::middleware(['auth:sanctum', 'role:admin,doctor,nurse,patient,caregiver'])->group(function () {
+    Route::get('/profile', [AuthController::class, 'profile']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::get(
+        '/patients/{patient}/caregiver-invitations',
+        [CaregiverInvitationController::class, 'index']
+    );
+
+    Route::post(
+        '/patients/{patient}/caregiver-invitations',
+        [CaregiverInvitationController::class, 'store']
+    );
+
+    Route::delete(
+        '/caregiver-invitations/{invitation}',
+        [CaregiverInvitationController::class, 'revoke']
+    );
+});
+
 // ==========================================
 // PROTECTED ADMIN ROUTES
 // ==========================================
 
 Route::middleware(['auth:sanctum', 'admin'])
     ->group(function () {
-
-        // AUTHENTICATION
-
-        Route::get('/profile', [AuthController::class, 'profile']);
-
-        Route::post('/logout', [AuthController::class, 'logout']);
 
         // DASHBOARD
 
@@ -175,6 +232,9 @@ Route::middleware(['auth:sanctum', 'admin'])
 
         // HOME CARE TASK MANAGEMENT
 
+        Route::patch('/home-care-tasks/{homeCareTask}/start', [HomeCareTaskController::class, 'startMyTask']);
+        Route::patch('/home-care-tasks/{homeCareTask}/complete', [HomeCareTaskController::class, 'completeMyTask']);
+
         Route::get('/home-care-tasks/statistics', [
             HomeCareTaskController::class, 'statistics'
         ]);
@@ -201,4 +261,86 @@ Route::middleware(['auth:sanctum', 'admin'])
         )->parameters([
             'home-care-tasks' => 'homeCareTask',
         ]);
+    });
+
+// ==========================================
+// ADMIN AND NURSE ROUTES
+// ==========================================
+
+Route::middleware(['auth:sanctum', 'role:admin,nurse'])
+    ->group(function () {
+        Route::patch('/care-tasks/{careTask}/start', [
+            CareTaskController::class, 'start'
+        ]);
+
+        Route::patch('/care-tasks/{careTask}/complete', [
+            CareTaskController::class, 'complete'
+        ]);
+
+        Route::patch('/care-tasks/{careTask}/cancel', [
+            CareTaskController::class, 'cancel'
+        ]);
+
+        Route::apiResource('care-tasks', CareTaskController::class)
+            ->parameters([
+                'care-tasks' => 'careTask',
+            ]);
+    });
+
+Route::middleware(['auth:sanctum', 'role:caregiver'])
+    ->group(function () {
+        Route::get('/my/home-care-tasks', [HomeCareTaskController::class, 'myTasks']);
+        Route::patch('/my/home-care-tasks/{homeCareTask}/start', [HomeCareTaskController::class, 'startMyTask']);
+        Route::patch('/my/home-care-tasks/{homeCareTask}/complete', [HomeCareTaskController::class, 'completeMyTask']);
+    });
+
+Route::middleware(['auth:sanctum', 'role:admin,doctor'])
+    ->group(function () {
+        Route::post('/discharge-plans', [DischargePlanController::class, 'store']);
+        Route::put('/discharge-plans/{dischargePlan}', [DischargePlanController::class, 'update']);
+        Route::patch('/discharge-plans/{dischargePlan}', [DischargePlanController::class, 'update']);
+        Route::patch('/discharge-plans/{dischargePlan}/submit', [DischargePlanController::class, 'submit']);
+        Route::patch('/discharge-plans/{dischargePlan}/approve', [DischargePlanController::class, 'approve']);
+        Route::patch('/discharge-plans/{dischargePlan}/cancel', [DischargePlanController::class, 'cancel']);
+    });
+
+// ==========================================
+// CLINICAL CARE ROUTES
+// ==========================================
+
+Route::middleware(['auth:sanctum', 'role:admin,doctor,nurse'])
+    ->group(function () {
+        Route::get('/clinical-instructions', [ClinicalInstructionController::class, 'index']);
+        Route::get('/clinical-instructions/{clinicalInstruction}', [ClinicalInstructionController::class, 'show']);
+
+        Route::get('/vital-types', [VitalSignController::class, 'types']);
+        Route::get('/vital-signs', [VitalSignController::class, 'index']);
+        Route::get('/vital-signs/{vitalSign}', [VitalSignController::class, 'show']);
+        Route::get('/medication-records', [MedicationRecordController::class, 'index']);
+        Route::get('/medication-records/{medicationRecord}', [MedicationRecordController::class, 'show']);
+
+        Route::get('/clinical-alerts', [ClinicalAlertController::class, 'index']);
+        Route::get('/clinical-alerts/{clinicalAlert}', [ClinicalAlertController::class, 'show']);
+        Route::patch('/clinical-alerts/{clinicalAlert}/acknowledge', [ClinicalAlertController::class, 'acknowledge']);
+        Route::patch('/clinical-alerts/{clinicalAlert}/resolve', [ClinicalAlertController::class, 'resolve']);
+    });
+
+Route::middleware(['auth:sanctum', 'role:admin,doctor'])
+    ->group(function () {
+        Route::post('/clinical-alerts', [ClinicalAlertController::class, 'store']);
+        Route::patch('/clinical-alerts/{clinicalAlert}/cancel', [ClinicalAlertController::class, 'cancel']);
+
+        Route::post('/clinical-instructions', [ClinicalInstructionController::class, 'store']);
+        Route::put('/clinical-instructions/{clinicalInstruction}', [ClinicalInstructionController::class, 'update']);
+        Route::patch('/clinical-instructions/{clinicalInstruction}', [ClinicalInstructionController::class, 'update']);
+        Route::patch('/clinical-instructions/{clinicalInstruction}/start', [ClinicalInstructionController::class, 'start']);
+        Route::patch('/clinical-instructions/{clinicalInstruction}/complete', [ClinicalInstructionController::class, 'complete']);
+        Route::delete('/clinical-instructions/{clinicalInstruction}', [ClinicalInstructionController::class, 'destroy']);
+    });
+
+Route::middleware(['auth:sanctum', 'role:admin,nurse'])
+    ->group(function () {
+        Route::post('/medication-records', [MedicationRecordController::class, 'store']);
+
+        Route::post('/vital-signs', [VitalSignController::class, 'store']);
     });

@@ -100,7 +100,7 @@ class CareGroupMemberController extends Controller
                 'required',
                 'integer',
                 Rule::exists('users', 'id')
-                    ->where('role', 'family')
+                    ->where('role', 'caregiver')
                     ->where('status', 'active')
                     ->whereNull('deleted_at'),
             ],
@@ -119,9 +119,9 @@ class CareGroupMemberController extends Controller
             // Validate care group
             $this->validateCareGroup($group);
 
-            // Lock family user
+            // Lock caregiver user
             $user = User::query()
-                ->where('role', 'family')
+                ->where('role', 'caregiver')
                 ->where('status', 'active')
                 ->lockForUpdate()
                 ->findOrFail($validated['user_id']);
@@ -220,7 +220,7 @@ class CareGroupMemberController extends Controller
                 $this->validateCareGroup($group);
 
                 $user = User::query()
-                    ->where('role', 'family')
+                    ->where('role', 'caregiver')
                     ->where('status', 'active')
                     ->lockForUpdate()
                     ->find($careGroupMember->user_id);

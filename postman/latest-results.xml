@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WISAL - Full patient journey (fake data)" tests="96" time="9.226">
+  <testsuite name="Unauthenticated dashboard denied" id="0d81dcf1-dd2b-4e9a-b16c-dc475dad6237" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.086">
+    <testcase name="Unauthenticated dashboard denied" time="0.086" classname="UnauthenticatedDashboardDenied"/>
+    <testcase name="No internal error details" time="0.086" classname="UnauthenticatedDashboardDenied"/>
+  </testsuite>
+  <testsuite name="Admin login" id="02382891-4d1b-4de5-9af9-9fd549432957" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.372">
+    <testcase name="Admin login" time="0.372" classname="AdminLogin"/>
+    <testcase name="No internal error details" time="0.372" classname="AdminLogin"/>
+  </testsuite>
+  <testsuite name="Create fake doctor" id="0112c82d-ad51-45c1-96fb-93988f654378" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.377">
+    <testcase name="Create fake doctor" time="0.377" classname="CreateFakeDoctor"/>
+    <testcase name="No internal error details" time="0.377" classname="CreateFakeDoctor"/>
+  </testsuite>
+  <testsuite name="doctor login" id="c879e16e-1f06-4aba-8a1c-03c9f7124827" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.336">
+    <testcase name="doctor login" time="0.336" classname="DoctorLogin"/>
+    <testcase name="No internal error details" time="0.336" classname="DoctorLogin"/>
+  </testsuite>
+  <testsuite name="Create fake nurse" id="9842a77c-68f5-4fb6-861c-f7a121a9c65d" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.336">
+    <testcase name="Create fake nurse" time="0.336" classname="CreateFakeNurse"/>
+    <testcase name="No internal error details" time="0.336" classname="CreateFakeNurse"/>
+  </testsuite>
+  <testsuite name="nurse login" id="2a8f3755-4203-458d-941f-267ac0313c6e" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.376">
+    <testcase name="nurse login" time="0.376" classname="NurseLogin"/>
+    <testcase name="No internal error details" time="0.376" classname="NurseLogin"/>
+  </testsuite>
+  <testsuite name="Create fake patient" id="98a7f4d3-d65b-4b49-9b2b-8847dd9885a8" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.417">
+    <testcase name="Create fake patient" time="0.417" classname="CreateFakePatient"/>
+    <testcase name="No internal error details" time="0.417" classname="CreateFakePatient"/>
+  </testsuite>
+  <testsuite name="patient login" id="ee9f66c9-0849-42d0-a0b9-549dd97b604e" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.363">
+    <testcase name="patient login" time="0.363" classname="PatientLogin"/>
+    <testcase name="No internal error details" time="0.363" classname="PatientLogin"/>
+  </testsuite>
+  <testsuite name="Create fake caregiver" id="6b423c08-d5c7-4bde-a99a-c62bf14114c6" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.360">
+    <testcase name="Create fake caregiver" time="0.360" classname="CreateFakeCaregiver"/>
+    <testcase name="No internal error details" time="0.360" classname="CreateFakeCaregiver"/>
+  </testsuite>
+  <testsuite name="caregiver login" id="45468f44-1e4c-478a-8a77-2aa6d47eff62" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.336">
+    <testcase name="caregiver login" time="0.336" classname="CaregiverLogin"/>
+    <testcase name="No internal error details" time="0.336" classname="CaregiverLogin"/>
+  </testsuite>
+  <testsuite name="Create department" id="1ca7fc83-3e94-4cf0-815b-3fd609d33d13" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.054">
+    <testcase name="Create department" time="0.054" classname="CreateDepartment"/>
+    <testcase name="No internal error details" time="0.054" classname="CreateDepartment"/>
+  </testsuite>
+  <testsuite name="Create room" id="2e1a47c7-8b5e-4afb-b5ad-aa3ed8ff03b5" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.065">
+    <testcase name="Create room" time="0.065" classname="CreateRoom"/>
+    <testcase name="No internal error details" time="0.065" classname="CreateRoom"/>
+  </testsuite>
+  <testsuite name="Create patient profile" id="55644502-bcd8-435d-b9a8-8e2a91ae8271" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.061">
+    <testcase name="Create patient profile" time="0.061" classname="CreatePatientProfile"/>
+    <testcase name="No internal error details" time="0.061" classname="CreatePatientProfile"/>
+  </testsuite>
+  <testsuite name="Create unrelated patient" id="c9d614ee-5b09-4ca2-b1ed-d90931bc5d9a" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.053">
+    <testcase name="Create unrelated patient" time="0.053" classname="CreateUnrelatedPatient"/>
+    <testcase name="No internal error details" time="0.053" classname="CreateUnrelatedPatient"/>
+  </testsuite>
+  <testsuite name="Admit patient" id="22b407ee-0bc5-4cab-8cda-5961b52c3e9e" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.096">
+    <testcase name="Admit patient" time="0.096" classname="AdmitPatient"/>
+    <testcase name="No internal error details" time="0.096" classname="AdmitPatient"/>
+  </testsuite>
+  <testsuite name="Duplicate admission blocked" id="c1cbd335-2fa9-43b5-aea4-5c060d03f3ad" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.045">
+    <testcase name="Duplicate admission blocked" time="0.045" classname="DuplicateAdmissionBlocked"/>
+    <testcase name="No internal error details" time="0.045" classname="DuplicateAdmissionBlocked"/>
+  </testsuite>
+  <testsuite name="Discharge without plan blocked" id="69f854cd-c5c2-46ae-a54e-f80eaecbd4ac" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.045">
+    <testcase name="Discharge without plan blocked" time="0.045" classname="DischargeWithoutPlanBlocked"/>
+    <testcase name="No internal error details" time="0.045" classname="DischargeWithoutPlanBlocked"/>
+  </testsuite>
+  <testsuite name="Doctor sees own patient" id="45643fac-a195-4fee-a9be-ae1dc6b08a02" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.050">
+    <testcase name="Doctor sees own patient" time="0.050" classname="DoctorSeesOwnPatient"/>
+    <testcase name="No internal error details" time="0.050" classname="DoctorSeesOwnPatient"/>
+  </testsuite>
+  <testsuite name="Create appointment" id="ada206db-b5fe-4552-b9e8-2c9a83afe7bb" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.064">
+    <testcase name="Create appointment" time="0.064" classname="CreateAppointment"/>
+    <testcase name="No internal error details" time="0.064" classname="CreateAppointment"/>
+  </testsuite>
+  <testsuite name="Doctor sees appointments" id="65a938d4-1a3f-427c-a0dc-f2ee38923ac8" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.054">
+    <testcase name="Doctor sees appointments" time="0.054" classname="DoctorSeesAppointments"/>
+    <testcase name="No internal error details" time="0.054" classname="DoctorSeesAppointments"/>
+  </testsuite>
+  <testsuite name="Doctor completes appointment" id="e48a0469-051a-4bec-8cd1-e066e7369f35" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.036">
+    <testcase name="Doctor completes appointment" time="0.036" classname="DoctorCompletesAppointment"/>
+    <testcase name="No internal error details" time="0.036" classname="DoctorCompletesAppointment"/>
+  </testsuite>
+  <testsuite name="Repeat appointment completion blocked" id="46d0dc7d-9ac6-4aa8-b257-9031fce19071" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.056">
+    <testcase name="Repeat appointment completion blocked" time="0.056" classname="RepeatAppointmentCompletionBlocked"/>
+    <testcase name="No internal error details" time="0.056" classname="RepeatAppointmentCompletionBlocked"/>
+  </testsuite>
+  <testsuite name="Doctor cannot see unrelated patient" id="ac44fa76-d310-48f6-8ca0-019efdbf434d" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.053">
+    <testcase name="Doctor cannot see unrelated patient" time="0.053" classname="DoctorCannotSeeUnrelatedPatient"/>
+    <testcase name="No internal error details" time="0.053" classname="DoctorCannotSeeUnrelatedPatient"/>
+  </testsuite>
+  <testsuite name="Patient cannot access Admin dashboard" id="dac804e7-ee5c-4aae-afc3-89997ef5e1f5" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.037">
+    <testcase name="Patient cannot access Admin dashboard" time="0.037" classname="PatientCannotAccessAdminDashboard"/>
+    <testcase name="No internal error details" time="0.037" classname="PatientCannotAccessAdminDashboard"/>
+  </testsuite>
+  <testsuite name="Patient cannot see unrelated patient" id="96b9420e-3a06-46d7-9923-12944f4af3dc" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.070">
+    <testcase name="Patient cannot see unrelated patient" time="0.070" classname="PatientCannotSeeUnrelatedPatient"/>
+    <testcase name="No internal error details" time="0.070" classname="PatientCannotSeeUnrelatedPatient"/>
+  </testsuite>
+  <testsuite name="Create doctor instruction" id="bef4a6ca-0777-458c-abd6-c9a5315bc098" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.051">
+    <testcase name="Create doctor instruction" time="0.051" classname="CreateDoctorInstruction"/>
+    <testcase name="No internal error details" time="0.051" classname="CreateDoctorInstruction"/>
+  </testsuite>
+  <testsuite name="Assign nursing task" id="2e7a2679-31de-4997-93c4-7ef1271dcd60" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.069">
+    <testcase name="Assign nursing task" time="0.069" classname="AssignNursingTask"/>
+    <testcase name="No internal error details" time="0.069" classname="AssignNursingTask"/>
+  </testsuite>
+  <testsuite name="Nurse sees assigned patients" id="b3df8d8a-39ff-47fa-bbd0-ffd2e05d715b" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.066">
+    <testcase name="Nurse sees assigned patients" time="0.066" classname="NurseSeesAssignedPatients"/>
+    <testcase name="No internal error details" time="0.066" classname="NurseSeesAssignedPatients"/>
+  </testsuite>
+  <testsuite name="Nurse starts task" id="3080609e-b24a-47a7-8183-fa301a7e0dc8" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.047">
+    <testcase name="Nurse starts task" time="0.047" classname="NurseStartsTask"/>
+    <testcase name="No internal error details" time="0.047" classname="NurseStartsTask"/>
+  </testsuite>
+  <testsuite name="Vital catalog" id="75b124c6-f67e-4008-a7a9-c560eeb23eaa" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.053">
+    <testcase name="Vital catalog" time="0.053" classname="VitalCatalog"/>
+    <testcase name="No internal error details" time="0.053" classname="VitalCatalog"/>
+  </testsuite>
+  <testsuite name="BP missing second value rejected" id="435ff2b7-835d-4d36-a793-44ce46b735a8" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.068">
+    <testcase name="BP missing second value rejected" time="0.068" classname="BpMissingSecondValueRejected"/>
+    <testcase name="No internal error details" time="0.068" classname="BpMissingSecondValueRejected"/>
+  </testsuite>
+  <testsuite name="Record synthetic BP" id="74917ef7-0099-49cf-ba1d-c73f8eb10d69" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.073">
+    <testcase name="Record synthetic BP" time="0.073" classname="RecordSyntheticBp"/>
+    <testcase name="No internal error details" time="0.073" classname="RecordSyntheticBp"/>
+  </testsuite>
+  <testsuite name="Record sample medication" id="5e2195c7-b28f-4527-a349-0041b15d3b0d" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.075">
+    <testcase name="Record sample medication" time="0.075" classname="RecordSampleMedication"/>
+    <testcase name="No internal error details" time="0.075" classname="RecordSampleMedication"/>
+  </testsuite>
+  <testsuite name="Doctor reads medication history" id="465bbe43-e822-4ea7-80dd-9f47d90daf61" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.054">
+    <testcase name="Doctor reads medication history" time="0.054" classname="DoctorReadsMedicationHistory"/>
+    <testcase name="No internal error details" time="0.054" classname="DoctorReadsMedicationHistory"/>
+  </testsuite>
+  <testsuite name="Medication overflow rejected" id="711c3280-fc5d-4c9f-ae46-c9cd0cf60bf0" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.062">
+    <testcase name="Medication overflow rejected" time="0.062" classname="MedicationOverflowRejected"/>
+    <testcase name="No internal error details" time="0.062" classname="MedicationOverflowRejected"/>
+  </testsuite>
+  <testsuite name="Future vital rejected" id="105294e4-cf1b-4bb5-ae38-ff3c8253924e" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.042">
+    <testcase name="Future vital rejected" time="0.042" classname="FutureVitalRejected"/>
+    <testcase name="No internal error details" time="0.042" classname="FutureVitalRejected"/>
+  </testsuite>
+  <testsuite name="Complete nurse task" id="6ab3f7bf-1964-4eed-be15-0c3222597cc8" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.063">
+    <testcase name="Complete nurse task" time="0.063" classname="CompleteNurseTask"/>
+    <testcase name="No internal error details" time="0.063" classname="CompleteNurseTask"/>
+  </testsuite>
+  <testsuite name="Repeat completion blocked" id="4fd232d9-6a15-481d-9d23-365312add731" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.039">
+    <testcase name="Repeat completion blocked" time="0.039" classname="RepeatCompletionBlocked"/>
+    <testcase name="No internal error details" time="0.039" classname="RepeatCompletionBlocked"/>
+  </testsuite>
+  <testsuite name="Create manual alert" id="b1a330c3-3ce9-4dcd-9668-fe1470574cc0" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.077">
+    <testcase name="Create manual alert" time="0.077" classname="CreateManualAlert"/>
+    <testcase name="No internal error details" time="0.077" classname="CreateManualAlert"/>
+  </testsuite>
+  <testsuite name="Nurse acknowledges alert" id="09ddfbd8-1fa5-450b-b685-6278c0623b51" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.086">
+    <testcase name="Nurse acknowledges alert" time="0.086" classname="NurseAcknowledgesAlert"/>
+    <testcase name="No internal error details" time="0.086" classname="NurseAcknowledgesAlert"/>
+  </testsuite>
+  <testsuite name="Doctor resolves alert" id="8d169299-819e-4eca-84ab-34f0a07a9536" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.077">
+    <testcase name="Doctor resolves alert" time="0.077" classname="DoctorResolvesAlert"/>
+    <testcase name="No internal error details" time="0.077" classname="DoctorResolvesAlert"/>
+  </testsuite>
+  <testsuite name="Link basic caregiver" id="8fa5c47e-1506-4401-833c-84b5f939dcd6" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.073">
+    <testcase name="Link basic caregiver" time="0.073" classname="LinkBasicCaregiver"/>
+    <testcase name="No internal error details" time="0.073" classname="LinkBasicCaregiver"/>
+  </testsuite>
+  <testsuite name="Basic sees profile" id="6df270a9-b793-4856-912d-e26e1624dbd7" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.048">
+    <testcase name="Basic sees profile" time="0.048" classname="BasicSeesProfile"/>
+    <testcase name="No internal error details" time="0.048" classname="BasicSeesProfile"/>
+  </testsuite>
+  <testsuite name="Basic cannot see appointments" id="2d4ea22d-f6c6-47eb-913d-8e9afd069180" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.045">
+    <testcase name="Basic cannot see appointments" time="0.045" classname="BasicCannotSeeAppointments"/>
+    <testcase name="No internal error details" time="0.045" classname="BasicCannotSeeAppointments"/>
+  </testsuite>
+  <testsuite name="Grant limited" id="b9fa8d89-0990-4ff5-9423-1e8d6d483602" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.079">
+    <testcase name="Grant limited" time="0.079" classname="GrantLimited"/>
+    <testcase name="No internal error details" time="0.079" classname="GrantLimited"/>
+  </testsuite>
+  <testsuite name="Limited sees appointments" id="2ced1208-dc34-4e1c-b324-c803a807abaa" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.070">
+    <testcase name="Limited sees appointments" time="0.070" classname="LimitedSeesAppointments"/>
+    <testcase name="No internal error details" time="0.070" classname="LimitedSeesAppointments"/>
+  </testsuite>
+  <testsuite name="Limited cannot see vitals" id="56b9bda2-60ab-4122-a07f-10ea8c6427ea" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.055">
+    <testcase name="Limited cannot see vitals" time="0.055" classname="LimitedCannotSeeVitals"/>
+    <testcase name="No internal error details" time="0.055" classname="LimitedCannotSeeVitals"/>
+  </testsuite>
+  <testsuite name="Grant full" id="aff6278a-2cff-4997-ad53-f168f4fb56d7" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.056">
+    <testcase name="Grant full" time="0.056" classname="GrantFull"/>
+    <testcase name="No internal error details" time="0.056" classname="GrantFull"/>
+  </testsuite>
+  <testsuite name="Full sees instructions" id="e84545d5-75f3-410a-af79-a2fa12c274cf" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.059">
+    <testcase name="Full sees instructions" time="0.059" classname="FullSeesInstructions"/>
+    <testcase name="No internal error details" time="0.059" classname="FullSeesInstructions"/>
+  </testsuite>
+  <testsuite name="Full sees vital-signs" id="5d2fe9f3-fb75-4f5f-ad61-b48ad88f9809" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.080">
+    <testcase name="Full sees vital-signs" time="0.080" classname="FullSeesVitalSigns"/>
+    <testcase name="No internal error details" time="0.080" classname="FullSeesVitalSigns"/>
+  </testsuite>
+  <testsuite name="Full sees medication-records" id="394c5087-a071-41f6-9b52-6fd530a45c43" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.066">
+    <testcase name="Full sees medication-records" time="0.066" classname="FullSeesMedicationRecords"/>
+    <testcase name="No internal error details" time="0.066" classname="FullSeesMedicationRecords"/>
+  </testsuite>
+  <testsuite name="First caregiver creates invitation" id="c7b1f8d2-a389-42bf-92fc-e0efc8fc1330" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.083">
+    <testcase name="First caregiver creates invitation" time="0.083" classname="FirstCaregiverCreatesInvitation"/>
+    <testcase name="No internal error details" time="0.083" classname="FirstCaregiverCreatesInvitation"/>
+  </testsuite>
+  <testsuite name="Accept caregiver invitation" id="399db484-285e-45cd-86ea-a0e4d1f1879c" timestamp="2026-12-26T13:44:06.841Z" tests="3" failures="0" errors="0" time="0.459">
+    <testcase name="Accept caregiver invitation" time="0.459" classname="AcceptCaregiverInvitation"/>
+    <testcase name="No internal error details" time="0.459" classname="AcceptCaregiverInvitation"/>
+    <testcase name="Invited member cannot invite" time="0.459" classname="AcceptCaregiverInvitation"/>
+  </testsuite>
+  <testsuite name="Invitation reuse blocked" id="84d63b78-7fc5-49f7-b622-ad6c1c2d7ba5" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.068">
+    <testcase name="Invitation reuse blocked" time="0.068" classname="InvitationReuseBlocked"/>
+    <testcase name="No internal error details" time="0.068" classname="InvitationReuseBlocked"/>
+  </testsuite>
+  <testsuite name="Create discharge plan" id="87db8ed2-c29c-4433-a773-053de37ce18c" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.082">
+    <testcase name="Create discharge plan" time="0.082" classname="CreateDischargePlan"/>
+    <testcase name="No internal error details" time="0.082" classname="CreateDischargePlan"/>
+  </testsuite>
+  <testsuite name="Submit plan" id="cf2e075e-21fe-4887-9711-3b2ae0d50151" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.073">
+    <testcase name="Submit plan" time="0.073" classname="SubmitPlan"/>
+    <testcase name="No internal error details" time="0.073" classname="SubmitPlan"/>
+  </testsuite>
+  <testsuite name="Approve plan" id="506b86f0-e32c-4c85-875a-8c3d6e3978ec" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.066">
+    <testcase name="Approve plan" time="0.066" classname="ApprovePlan"/>
+    <testcase name="No internal error details" time="0.066" classname="ApprovePlan"/>
+  </testsuite>
+  <testsuite name="Edit requires approval again" id="6ce62564-15ee-492d-8747-fd5a88901ff8" timestamp="2026-12-26T13:44:06.841Z" tests="3" failures="0" errors="0" time="0.075">
+    <testcase name="Edit requires approval again" time="0.075" classname="EditRequiresApprovalAgain"/>
+    <testcase name="No internal error details" time="0.075" classname="EditRequiresApprovalAgain"/>
+    <testcase name="Approval cleared" time="0.075" classname="EditRequiresApprovalAgain"/>
+  </testsuite>
+  <testsuite name="Unapproved discharge blocked" id="8a73661c-2e9a-4ffa-982f-7be0329e75e2" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.075">
+    <testcase name="Unapproved discharge blocked" time="0.075" classname="UnapprovedDischargeBlocked"/>
+    <testcase name="No internal error details" time="0.075" classname="UnapprovedDischargeBlocked"/>
+  </testsuite>
+  <testsuite name="Reapprove plan" id="32149ca9-8fd1-4c21-959d-a8299923ca76" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.070">
+    <testcase name="Reapprove plan" time="0.070" classname="ReapprovePlan"/>
+    <testcase name="No internal error details" time="0.070" classname="ReapprovePlan"/>
+  </testsuite>
+  <testsuite name="Discharge patient" id="aa92d3a0-f34c-49c4-a61d-1acbd0c962ba" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.090">
+    <testcase name="Discharge patient" time="0.090" classname="DischargePatient"/>
+    <testcase name="No internal error details" time="0.090" classname="DischargePatient"/>
+  </testsuite>
+  <testsuite name="Room released" id="aa0ae4cc-9202-4445-a658-9930b9d54f04" timestamp="2026-12-26T13:44:06.841Z" tests="3" failures="0" errors="0" time="0.061">
+    <testcase name="Room released" time="0.061" classname="RoomReleased"/>
+    <testcase name="No internal error details" time="0.061" classname="RoomReleased"/>
+    <testcase name="Bed released" time="0.061" classname="RoomReleased"/>
+  </testsuite>
+  <testsuite name="Cannot restart hospital task after discharge" id="1aa56a7b-7239-4c48-a130-e415e8f597e5" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.069">
+    <testcase name="Cannot restart hospital task after discharge" time="0.069" classname="CannotRestartHospitalTaskAfterDischarge"/>
+    <testcase name="No internal error details" time="0.069" classname="CannotRestartHospitalTaskAfterDischarge"/>
+  </testsuite>
+  <testsuite name="Create home care group" id="bed28597-9ee0-4228-943c-a5481677c4a6" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.062">
+    <testcase name="Create home care group" time="0.062" classname="CreateHomeCareGroup"/>
+    <testcase name="No internal error details" time="0.062" classname="CreateHomeCareGroup"/>
+  </testsuite>
+  <testsuite name="Caregiver cannot manage groups" id="7ec925e5-044f-48d2-84ce-c8eca8be2519" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.054">
+    <testcase name="Caregiver cannot manage groups" time="0.054" classname="CaregiverCannotManageGroups"/>
+    <testcase name="No internal error details" time="0.054" classname="CaregiverCannotManageGroups"/>
+  </testsuite>
+  <testsuite name="Add caregiver group member" id="28521390-187c-45e1-892e-db4ecc020a50" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.063">
+    <testcase name="Add caregiver group member" time="0.063" classname="AddCaregiverGroupMember"/>
+    <testcase name="No internal error details" time="0.063" classname="AddCaregiverGroupMember"/>
+  </testsuite>
+  <testsuite name="Assign home care task" id="acc208a3-371f-4408-9556-3b9a39d78a91" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.064">
+    <testcase name="Assign home care task" time="0.064" classname="AssignHomeCareTask"/>
+    <testcase name="No internal error details" time="0.064" classname="AssignHomeCareTask"/>
+  </testsuite>
+  <testsuite name="Caregiver sees own task" id="6d181e41-84d9-4d98-a5f3-ea41cf77bf9a" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.065">
+    <testcase name="Caregiver sees own task" time="0.065" classname="CaregiverSeesOwnTask"/>
+    <testcase name="No internal error details" time="0.065" classname="CaregiverSeesOwnTask"/>
+  </testsuite>
+  <testsuite name="Caregiver starts home task" id="5624e639-a52d-4b9b-b3fa-87037912868d" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.079">
+    <testcase name="Caregiver starts home task" time="0.079" classname="CaregiverStartsHomeTask"/>
+    <testcase name="No internal error details" time="0.079" classname="CaregiverStartsHomeTask"/>
+  </testsuite>
+  <testsuite name="Caregiver completes home task" id="c4bc4a8f-0d88-4a42-922b-e6e98776dbb9" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.090">
+    <testcase name="Caregiver completes home task" time="0.090" classname="CaregiverCompletesHomeTask"/>
+    <testcase name="No internal error details" time="0.090" classname="CaregiverCompletesHomeTask"/>
+  </testsuite>
+  <testsuite name="Caregiver cannot assign tasks" id="aceb0eb6-374e-40bc-834c-25bdb8265ea6" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.051">
+    <testcase name="Caregiver cannot assign tasks" time="0.051" classname="CaregiverCannotAssignTasks"/>
+    <testcase name="No internal error details" time="0.051" classname="CaregiverCannotAssignTasks"/>
+  </testsuite>
+  <testsuite name="Patient reads approved plan" id="9a33eb09-6b4c-4325-888b-5d0dc7d98af2" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.069">
+    <testcase name="Patient reads approved plan" time="0.069" classname="PatientReadsApprovedPlan"/>
+    <testcase name="No internal error details" time="0.069" classname="PatientReadsApprovedPlan"/>
+  </testsuite>
+  <testsuite name="admin reads own notifications" id="794ce87b-c6f4-4055-bbe8-d70a2723864e" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.055">
+    <testcase name="admin reads own notifications" time="0.055" classname="AdminReadsOwnNotifications"/>
+    <testcase name="No internal error details" time="0.055" classname="AdminReadsOwnNotifications"/>
+  </testsuite>
+  <testsuite name="doctor reads own notifications" id="69a4a786-5517-4d0b-9b9f-dac42116cad8" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.040">
+    <testcase name="doctor reads own notifications" time="0.040" classname="DoctorReadsOwnNotifications"/>
+    <testcase name="No internal error details" time="0.040" classname="DoctorReadsOwnNotifications"/>
+  </testsuite>
+  <testsuite name="nurse reads own notifications" id="97e7249a-24b1-4a61-a8c8-49fc9d4b5f1a" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.057">
+    <testcase name="nurse reads own notifications" time="0.057" classname="NurseReadsOwnNotifications"/>
+    <testcase name="No internal error details" time="0.057" classname="NurseReadsOwnNotifications"/>
+  </testsuite>
+  <testsuite name="patient reads own notifications" id="8789e4a7-18e9-4ed3-833d-c55a86dc7596" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.081">
+    <testcase name="patient reads own notifications" time="0.081" classname="PatientReadsOwnNotifications"/>
+    <testcase name="No internal error details" time="0.081" classname="PatientReadsOwnNotifications"/>
+  </testsuite>
+  <testsuite name="caregiver reads own notifications" id="1592337f-e2af-4102-86bb-6ab54538bff5" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.062">
+    <testcase name="caregiver reads own notifications" time="0.062" classname="CaregiverReadsOwnNotifications"/>
+    <testcase name="No internal error details" time="0.062" classname="CaregiverReadsOwnNotifications"/>
+  </testsuite>
+  <testsuite name="Admin dashboard" id="59b1d2b5-4034-48d1-9302-eff0dc4ffb64" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.115">
+    <testcase name="Admin dashboard" time="0.115" classname="AdminDashboard"/>
+    <testcase name="No internal error details" time="0.115" classname="AdminDashboard"/>
+  </testsuite>
+  <testsuite name="Admin dashboard/statistics" id="88da1017-9e48-411e-9f53-4bce4797685c" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.098">
+    <testcase name="Admin dashboard/statistics" time="0.098" classname="AdminDashboardStatistics"/>
+    <testcase name="No internal error details" time="0.098" classname="AdminDashboardStatistics"/>
+  </testsuite>
+  <testsuite name="Admin dashboard/charts" id="3c1268f6-0eb0-4a1d-9758-c849c45769d6" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.049">
+    <testcase name="Admin dashboard/charts" time="0.049" classname="AdminDashboardCharts"/>
+    <testcase name="No internal error details" time="0.049" classname="AdminDashboardCharts"/>
+  </testsuite>
+  <testsuite name="Admin dashboard/reports?date_from={{today}}&amp;date_to={{today}}" id="399e67b0-7447-4b9b-9cff-921297ea0270" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.056">
+    <testcase name="Admin dashboard/reports?date_from={{today}}&amp;date_to={{today}}" time="0.056" classname="AdminDashboardReportsDateFromTodayAmpDateToToday"/>
+    <testcase name="No internal error details" time="0.056" classname="AdminDashboardReportsDateFromTodayAmpDateToToday"/>
+  </testsuite>
+  <testsuite name="Admin dashboard/recent-activities" id="48bbe792-0eb6-45d2-81d8-c152f0d881d8" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.098">
+    <testcase name="Admin dashboard/recent-activities" time="0.098" classname="AdminDashboardRecentActivities"/>
+    <testcase name="No internal error details" time="0.098" classname="AdminDashboardRecentActivities"/>
+  </testsuite>
+  <testsuite name="Admin dashboard/operational-alerts" id="8453c60b-54f2-4117-a126-5a7f7d1af45e" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.066">
+    <testcase name="Admin dashboard/operational-alerts" time="0.066" classname="AdminDashboardOperationalAlerts"/>
+    <testcase name="No internal error details" time="0.066" classname="AdminDashboardOperationalAlerts"/>
+  </testsuite>
+  <testsuite name="Admin dashboard/staff-workload" id="c06c798b-e6b1-407d-88f9-f5fbde8674d7" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.070">
+    <testcase name="Admin dashboard/staff-workload" time="0.070" classname="AdminDashboardStaffWorkload"/>
+    <testcase name="No internal error details" time="0.070" classname="AdminDashboardStaffWorkload"/>
+  </testsuite>
+  <testsuite name="Admin patients/{{profile_id}}/journey" id="5aa0d688-973f-4e66-b2dc-ce5cd323a91c" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.057">
+    <testcase name="Admin patients/{{profile_id}}/journey" time="0.057" classname="AdminPatientsProfileIdJourney"/>
+    <testcase name="No internal error details" time="0.057" classname="AdminPatientsProfileIdJourney"/>
+  </testsuite>
+  <testsuite name="Report requires dates" id="e4437323-31de-4fa7-a768-eae51ff0cf1f" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.040">
+    <testcase name="Report requires dates" time="0.040" classname="ReportRequiresDates"/>
+    <testcase name="No internal error details" time="0.040" classname="ReportRequiresDates"/>
+  </testsuite>
+  <testsuite name="Report reversed dates rejected" id="8a422188-4539-4a5c-87cb-2e5d504534c9" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.040">
+    <testcase name="Report reversed dates rejected" time="0.040" classname="ReportReversedDatesRejected"/>
+    <testcase name="No internal error details" time="0.040" classname="ReportReversedDatesRejected"/>
+  </testsuite>
+  <testsuite name="Revoke caregiver" id="2b75fd9c-ec2a-4e9e-a54b-e5c400551c11" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.049">
+    <testcase name="Revoke caregiver" time="0.049" classname="RevokeCaregiver"/>
+    <testcase name="No internal error details" time="0.049" classname="RevokeCaregiver"/>
+  </testsuite>
+  <testsuite name="Revoked access blocked" id="24b5d78e-dd6d-4b1f-806c-fdb5882feb72" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.063">
+    <testcase name="Revoked access blocked" time="0.063" classname="RevokedAccessBlocked"/>
+    <testcase name="No internal error details" time="0.063" classname="RevokedAccessBlocked"/>
+  </testsuite>
+  <testsuite name="Revoked task list empty" id="ccaaa8a5-6a43-4e67-8e53-7ced964260b6" timestamp="2026-12-26T13:44:06.841Z" tests="3" failures="0" errors="0" time="0.052">
+    <testcase name="Revoked task list empty" time="0.052" classname="RevokedTaskListEmpty"/>
+    <testcase name="No internal error details" time="0.052" classname="RevokedTaskListEmpty"/>
+    <testcase name="No tasks after revocation" time="0.052" classname="RevokedTaskListEmpty"/>
+  </testsuite>
+  <testsuite name="doctor logout" id="1478d52a-4d86-4cae-aff4-8a3beac1cf65" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.080">
+    <testcase name="doctor logout" time="0.080" classname="DoctorLogout"/>
+    <testcase name="No internal error details" time="0.080" classname="DoctorLogout"/>
+  </testsuite>
+  <testsuite name="nurse logout" id="d3032c7e-5e8f-41ba-b28a-2c079584f3a7" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.053">
+    <testcase name="nurse logout" time="0.053" classname="NurseLogout"/>
+    <testcase name="No internal error details" time="0.053" classname="NurseLogout"/>
+  </testsuite>
+  <testsuite name="patient logout" id="6b7cb6c0-26f8-4abc-9b39-a58afc823d16" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.053">
+    <testcase name="patient logout" time="0.053" classname="PatientLogout"/>
+    <testcase name="No internal error details" time="0.053" classname="PatientLogout"/>
+  </testsuite>
+  <testsuite name="caregiver logout" id="1c08dcbc-f8e5-4343-a2af-5de448ed7b88" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.065">
+    <testcase name="caregiver logout" time="0.065" classname="CaregiverLogout"/>
+    <testcase name="No internal error details" time="0.065" classname="CaregiverLogout"/>
+  </testsuite>
+  <testsuite name="Logged out token denied" id="c5486ece-7ed8-41fc-8474-e5840052e600" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.044">
+    <testcase name="Logged out token denied" time="0.044" classname="LoggedOutTokenDenied"/>
+    <testcase name="No internal error details" time="0.044" classname="LoggedOutTokenDenied"/>
+  </testsuite>
+  <testsuite name="Admin logout" id="0efca888-f01d-458e-84dc-aa440a827db1" timestamp="2026-12-26T13:44:06.841Z" tests="2" failures="0" errors="0" time="0.084">
+    <testcase name="Admin logout" time="0.084" classname="AdminLogout"/>
+    <testcase name="No internal error details" time="0.084" classname="AdminLogout"/>
+  </testsuite>
+</testsuites>

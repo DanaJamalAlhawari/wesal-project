@@ -30,13 +30,6 @@ class AuthController extends Controller
             ]);
         }
 
-        // Check Admin Role
-        if ($user->role !== 'admin') {
-            return response()->json([
-                'message' => 'Access denied. Admins only.',
-            ], 403);
-        }
-
         // Check Account Status
         if ($user->status !== 'active') {
             return response()->json([
@@ -44,15 +37,16 @@ class AuthController extends Controller
             ], 403);
         }
 
-        // Generate Token
+        // Token abilities match the user's role. Route middleware still
+        // controls which parts of the API that role can use.
         $token = $user->createToken(
-            'admin-token',
-            ['admin'],
+            $user->role . '-token',
+            [$user->role],
             now()->addHours(8)
         )->plainTextToken;
 
         return response()->json([
-            'message' => 'Login successful!',
+            'message' => 'Login successful.',
             'token' => $token,
             'token_type' => 'Bearer',
             'user' => $user,

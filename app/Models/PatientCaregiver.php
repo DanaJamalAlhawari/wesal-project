@@ -18,12 +18,14 @@ class PatientCaregiver extends Model
         'valid_from',
         'valid_until',
         'is_active',
+        'can_invite_members',
     ];
 
     protected $casts = [
         'valid_from' => 'datetime',
         'valid_until' => 'datetime',
         'is_active' => 'boolean',
+        'can_invite_members' => 'boolean',
     ];
 
     public function patient()
@@ -39,6 +41,14 @@ class PatientCaregiver extends Model
     public function authorizedBy()
     {
         return $this->belongsTo(User::class, 'authorized_by');
+    }
+
+    public function invitations()
+    {
+        return $this->hasMany(
+            CaregiverInvitation::class,
+            'patient_caregiver_id'
+        );
     }
 
     public function isAuthorizationValid(): bool

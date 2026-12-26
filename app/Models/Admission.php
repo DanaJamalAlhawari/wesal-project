@@ -81,4 +81,9 @@ class Admission extends Model
     {
         return $this->hasMany(AiAnalysis::class);
     }
+
+    public function clinicalAlerts()
+    {
+        return $this->hasMany(ClinicalAlert::class);
+    }
 }

@@ -1,0 +1,426 @@
+
+/* ==========================================
+   WISAL | RTL / ARABIC STYLES
+   FINAL VERSION
+========================================== */
+
+/* ==========================================
+   01 - ARABIC TYPOGRAPHY
+========================================== */
+
+html[lang="ar"] body {
+    font-family: var(--font-ar);
+}
+
+html[lang="ar"] .hero-title,
+html[lang="ar"] .section-heading h2,
+html[lang="ar"] .intro-heading h2,
+html[lang="ar"] .feature-copy h3,
+html[lang="ar"] .spotlight-copy h2,
+html[lang="ar"] .ai-copy h2,
+html[lang="ar"] .final-cta h2 {
+    font-family: var(--font-ar);
+    letter-spacing: 0;
+    line-height: 1.4;
+}
+
+html[lang="ar"] .hero-title {
+    line-height: 1.3;
+}
+
+html[lang="ar"] .hero-description {
+    font-size: 18px;
+    line-height: 1.9;
+}
+
+html[lang="ar"] .nav-link,
+html[lang="ar"] .nav-cta,
+html[lang="ar"] .language-switch,
+html[lang="ar"] .btn,
+html[lang="ar"] .text-link {
+    font-family: var(--font-ar);
+    font-size: 15px;
+}
+
+html[lang="ar"] .hero-eyebrow,
+html[lang="ar"] .hero-bottom-label,
+html[lang="ar"] .scroll-indicator,
+html[lang="ar"] .section-label {
+    letter-spacing: 0;
+}
+
+html[lang="ar"] .section-label {
+    font-family: var(--font-ar);
+    font-size: 14px;
+}
+
+html[lang="ar"] .hero-eyebrow,
+html[lang="ar"] .hero-bottom-label,
+html[lang="ar"] .scroll-indicator {
+    font-family: var(--font-ar);
+}
+
+/* ==========================================
+   02 - NAVIGATION & BRAND
+========================================== */
+
+html[dir="rtl"] .navbar,
+html[dir="rtl"] .nav-links,
+html[dir="rtl"] .mobile-actions {
+    direction: rtl;
+}
+
+html[dir="rtl"] .brand {
+    flex-direction: row;
+    direction: rtl;
+}
+
+html[dir="rtl"] .brand-symbol {
+    direction: ltr;
+}
+
+html[dir="rtl"] .wisal-logo-icon {
+    transform: none;
+}
+
+html[dir="rtl"] .brand:hover .wisal-logo-icon {
+    transform: translateY(-2px);
+}
+
+html[dir="rtl"] .brand-name {
+    text-align: start;
+}
+
+html[dir="rtl"] .brand-en {
+    direction: ltr;
+    unicode-bidi: isolate;
+    letter-spacing: 0.12em;
+}
+
+html[dir="rtl"] .brand-ar {
+    direction: rtl;
+    letter-spacing: 0;
+}
+
+html[dir="rtl"] .nav-link {
+    text-align: right;
+}
+
+html[dir="rtl"] .language-switch {
+    direction: rtl;
+}
+
+/* ==========================================
+   03 - HERO SECTION
+========================================== */
+
+html[dir="rtl"] .hero {
+    direction: rtl;
+}
+
+html[dir="rtl"] .hero-overlay {
+    background:
+        linear-gradient(
+            270deg,
+            rgba(4, 25, 39, 0.78) 0%,
+            rgba(4, 25, 39, 0.48) 55%,
+            rgba(4, 25, 39, 0.20) 100%
+        ),
+        linear-gradient(
+            0deg,
+            rgba(4, 25, 39, 0.50),
+            transparent 35%
+        );
+}
+
+html[dir="rtl"] .hero-content {
+    text-align: right;
+}
+
+html[dir="rtl"] .hero-eyebrow {
+    direction: rtl;
+    justify-content: flex-start;
+}
+
+html[dir="rtl"] .hero-title {
+    text-align: right;
+}
+
+html[dir="rtl"] .hero-description {
+    text-align: right;
+}
+
+html[dir="rtl"] .hero-actions {
+    direction: rtl;
+    justify-content: flex-start;
+}
+
+html[dir="rtl"] .hero-bottom-inner {
+    direction: rtl;
+}
+
+html[dir="rtl"] .scroll-indicator {
+    direction: rtl;
+}
+
+html[dir="rtl"] .scroll-line {
+    transform-origin: right center;
+}
+
+/* ==========================================
+   04 - SECTION CONTENT
+========================================== */
+
+html[dir="rtl"] .intro-heading,
+html[dir="rtl"] .intro-copy,
+html[dir="rtl"] .section-heading,
+html[dir="rtl"] .feature-copy,
+html[dir="rtl"] .spotlight-copy,
+html[dir="rtl"] .ai-copy,
+html[dir="rtl"] .journey-step,
+html[dir="rtl"] .audience-card {
+    text-align: right;
+}
+
+html[dir="rtl"] .intro-layout,
+html[dir="rtl"] .spotlight-grid,
+html[dir="rtl"] .ai-grid {
+    direction: rtl;
+}
+
+html[dir="rtl"] .text-link {
+    direction: rtl;
+}
+
+/* ==========================================
+   05 - FEATURES & IMAGES
+========================================== */
+
+html[dir="rtl"] .feature-row {
+    direction: rtl;
+}
+
+html[dir="rtl"] .feature-image-wrap {
+    border-radius: 90px 3px 3px 3px;
+}
+
+html[dir="rtl"] .feature-row.reverse .feature-image-wrap {
+    border-radius: 3px 90px 3px 3px;
+}
+
+html[dir="rtl"] .spotlight-image {
+    border-radius: 3px 140px 3px 3px;
+}
+
+html[dir="rtl"] .feature-number {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+/* ==========================================
+   06 - FEATURE TAGS
+========================================== */
+
+html[dir="rtl"] .feature-tags {
+    direction: rtl;
+    justify-content: flex-start;
+}
+
+html[lang="ar"] .feature-tags span {
+    font-family: var(--font-ar);
+}
+
+/* ==========================================
+   07 - PATIENT JOURNEY
+========================================== */
+
+html[dir="rtl"] .journey-grid {
+    direction: rtl;
+}
+
+html[dir="rtl"] .journey-step {
+    border-top-color: #d6e5e5;
+}
+
+html[dir="rtl"] .journey-step:hover {
+    border-top-color: var(--color-primary-dark);
+}
+
+html[lang="ar"] .journey-step h3,
+html[lang="ar"] .journey-step p {
+    font-family: var(--font-ar);
+}
+
+html[dir="rtl"] .journey-number {
+    direction: ltr;
+    text-align: right;
+}
+
+/* ==========================================
+   08 - CAREMATE
+========================================== */
+
+html[dir="rtl"] .spotlight-copy {
+    text-align: right;
+}
+
+/* ==========================================
+   09 - AI CARE INSIGHTS
+========================================== */
+
+html[dir="rtl"] .insight-visual {
+    direction: rtl;
+}
+
+html[dir="rtl"] .insight-top {
+    direction: rtl;
+}
+
+html[dir="rtl"] .insight-bars {
+    direction: ltr;
+}
+
+html[dir="rtl"] .insight-visual p {
+    text-align: right;
+}
+
+/* ==========================================
+   10 - USER ROLES
+========================================== */
+
+html[dir="rtl"] .audience-grid {
+    direction: rtl;
+}
+
+html[lang="ar"] .audience-card h3 {
+    font-family: var(--font-ar);
+    line-height: 1.5;
+}
+
+/* ==========================================
+   11 - FINAL CTA
+========================================== */
+
+html[dir="rtl"] .final-cta {
+    direction: rtl;
+    text-align: center;
+}
+
+html[dir="rtl"] .final-cta h2,
+html[dir="rtl"] .final-cta p {
+    text-align: center;
+}
+
+/* ==========================================
+   12 - FOOTER
+========================================== */
+
+html[dir="rtl"] .footer-inner,
+html[dir="rtl"] .footer-links {
+    direction: rtl;
+}
+
+html[dir="rtl"] .site-footer {
+    text-align: right;
+}
+
+html[dir="rtl"] .footer-brand {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+html[lang="ar"] .footer-brand span {
+    font-family: var(--font-ar);
+    letter-spacing: 0;
+}
+
+html[dir="rtl"] .footer-note {
+    text-align: right;
+}
+
+/* ==========================================
+   13 - TABLET ADJUSTMENTS
+========================================== */
+
+@media (max-width: 900px) {
+
+    html[dir="rtl"] .intro-layout,
+    html[dir="rtl"] .feature-row,
+    html[dir="rtl"] .spotlight-grid,
+    html[dir="rtl"] .ai-grid {
+        direction: rtl;
+    }
+
+    html[dir="rtl"] .feature-row.reverse .feature-image-wrap,
+    html[dir="rtl"] .feature-row.reverse .feature-copy {
+        order: initial;
+    }
+}
+
+/* ==========================================
+   14 - MOBILE ADJUSTMENTS
+========================================== */
+
+@media (max-width: 600px) {
+
+    html[dir="rtl"] .feature-image-wrap {
+        border-radius: 55px 3px 3px 3px;
+    }
+
+    html[dir="rtl"] .feature-row.reverse .feature-image-wrap {
+        border-radius: 3px 55px 3px 3px;
+    }
+
+    html[dir="rtl"] .spotlight-image {
+        border-radius: 3px 80px 3px 3px;
+    }
+
+    html[dir="rtl"] .hero-title {
+        line-height: 1.35;
+    }
+
+    html[dir="rtl"] .hero-description {
+        font-size: 16px;
+        line-height: 1.9;
+    }
+
+    html[dir="rtl"] .hero-actions {
+        justify-content: flex-start;
+    }
+
+    html[dir="rtl"] .brand {
+        gap: 9px;
+    }
+
+    html[dir="rtl"] .brand .brand-symbol {
+        width: 38px;
+        height: 38px;
+    }
+
+    html[dir="rtl"] .wisal-logo-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    html[dir="rtl"] .footer-links {
+        justify-content: flex-start;
+    }
+}
+
+/* ==========================================
+   END OF WISAL RTL.CSS
+========================================== */
+
+@media (max-width: 600px) {
+    html[dir="rtl"] .feature-image-wrap {
+        border-radius: 55px 3px 3px 3px;
+    }
+
+    html[dir="rtl"] .feature-row.reverse .feature-image-wrap {
+        border-radius: 3px 55px 3px 3px;
+    }
+
+    html[dir="rtl"] .spotlight-image {
+        border-radius: 3px 80px 3px 3px;
+    }
+}

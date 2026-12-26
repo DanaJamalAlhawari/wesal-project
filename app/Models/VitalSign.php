@@ -13,6 +13,7 @@ class VitalSign extends Model
         'admission_id',
         'recorded_by',
         'care_task_id',
+        'vital_type_id',
         'vital_type',
         'value',
         'secondary_value',
@@ -44,8 +45,18 @@ class VitalSign extends Model
         return $this->belongsTo(CareTask::class);
     }
 
+    public function vitalType()
+    {
+        return $this->belongsTo(VitalType::class);
+    }
+
     public function notifications()
     {
         return $this->hasMany(Notification::class);
+    }
+
+    public function clinicalAlerts()
+    {
+        return $this->hasMany(ClinicalAlert::class);
     }
 }

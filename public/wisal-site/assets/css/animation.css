@@ -1,0 +1,93 @@
+
+/* =========================================
+   WISAL - ANIMATIONS
+========================================= */
+
+/* 01 - Hero Entrance */
+
+@keyframes riseIn {
+    from {
+        opacity: 0;
+        transform: translateY(36px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-rise {
+    opacity: 0;
+    animation: riseIn 1s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.hero-eyebrow.animate-rise {
+    animation-delay: 0.15s;
+}
+
+.hero-title.animate-rise {
+    animation-delay: 0.3s;
+}
+
+.hero-description.animate-rise {
+    animation-delay: 0.5s;
+}
+
+.hero-actions.animate-rise {
+    animation-delay: 0.7s;
+}
+
+/* 02 - Scroll Indicator */
+
+@keyframes scrollPulse {
+    0%, 100% {
+        opacity: 0.5;
+        transform: scaleX(0.7);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+}
+
+.scroll-line {
+    transform-origin: left center;
+    animation: scrollPulse 2s ease-in-out infinite;
+}
+
+/* 03 - Scroll Reveal */
+
+.reveal {
+    opacity: 0;
+    transform: translateY(45px);
+
+    transition:
+        opacity 0.9s cubic-bezier(.22, 1, .36, 1),
+        transform 0.9s cubic-bezier(.22, 1, .36, 1);
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 04 - Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .animate-rise,
+    .reveal {
+        opacity: 1;
+        transform: none;
+    }
+}

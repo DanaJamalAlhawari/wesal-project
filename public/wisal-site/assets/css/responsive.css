@@ -1,0 +1,582 @@
+
+/* ==========================================
+   WISAL | RESPONSIVE DESIGN
+   FINAL VERSION
+   Desktop / Tablet / Mobile
+========================================== */
+
+/* ==========================================
+   01 - SMALL DESKTOP
+========================================== */
+
+@media (max-width: 1100px) {
+
+    .nav-links {
+        gap: 18px;
+    }
+
+    .navbar {
+        gap: 20px;
+    }
+
+    .nav-link {
+        font-size: 12px;
+    }
+
+    .mobile-actions {
+        gap: 12px;
+        margin-inline-start: 0;
+    }
+
+    .intro-layout,
+    .spotlight-grid,
+    .ai-grid {
+        gap: 55px;
+    }
+
+    .feature-row {
+        gap: 55px;
+    }
+
+    .audience-card {
+        padding: 24px;
+    }
+
+    .audience-card h3 {
+        font-size: 20px;
+    }
+}
+
+/* ==========================================
+   02 - TABLET & MOBILE NAVIGATION
+========================================== */
+
+@media (max-width: 900px) {
+
+    :root {
+        --header-height: 76px;
+    }
+
+    .container {
+        width: min(100% - 40px, var(--container-width));
+    }
+
+    /* Header */
+
+    .site-header {
+        height: var(--header-height);
+    }
+
+    .site-header.scrolled {
+        height: 70px;
+    }
+
+    .navbar {
+        position: relative;
+        gap: 20px;
+    }
+
+    /* Mobile Menu Button */
+
+    .menu-toggle {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+
+        width: 44px;
+        height: 44px;
+
+        padding: 0;
+        border: 0;
+        background: transparent;
+
+        z-index: 1002;
+        flex-shrink: 0;
+    }
+
+    .menu-toggle span {
+        display: block;
+        width: 26px;
+        height: 2px;
+
+        background: #ffffff;
+        border-radius: 2px;
+
+        transition:
+            transform 0.3s ease,
+            opacity 0.3s ease,
+            background 0.3s ease;
+    }
+
+    .site-header.scrolled .menu-toggle span,
+    .site-header.menu-open .menu-toggle span {
+        background: var(--color-navy);
+    }
+
+    .menu-toggle[aria-expanded="true"] span:nth-child(1) {
+        transform: translateY(8px) rotate(45deg);
+    }
+
+    .menu-toggle[aria-expanded="true"] span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .menu-toggle[aria-expanded="true"] span:nth-child(3) {
+        transform: translateY(-8px) rotate(-45deg);
+    }
+
+    /* Mobile Navigation */
+
+    .nav-links {
+        position: fixed;
+
+        inset-block-start: 0;
+        inset-inline: 0;
+
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100svh;
+
+        overflow-y: auto;
+        overscroll-behavior: contain;
+
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: center;
+
+        gap: 24px;
+        padding: 110px 30px 50px;
+
+        background: #f5f9f9;
+
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+
+        transform: translateY(-15px);
+
+        transition:
+            opacity 0.3s ease,
+            transform 0.3s ease,
+            visibility 0.3s ease;
+    }
+
+    .nav-links.open {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+    }
+
+    .nav-links .nav-link {
+        width: fit-content;
+
+        color: var(--color-navy);
+        font-size: 25px;
+        font-weight: 700;
+        line-height: 1.5;
+    }
+
+    .nav-links .nav-link:hover,
+    .nav-links .nav-link.active {
+        color: var(--color-primary-dark);
+    }
+
+    .nav-links .nav-link::after {
+        inset-block-end: -4px;
+    }
+
+    /* Navigation Actions */
+
+    .mobile-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+
+        gap: 22px;
+        margin-top: 18px;
+        margin-inline-start: 0;
+    }
+
+    .language-switch,
+    .site-header.scrolled .language-switch {
+        color: var(--color-navy);
+    }
+
+    .nav-links .nav-cta {
+        width: fit-content;
+    }
+
+    /* Logo when menu is open */
+
+    .site-header.menu-open .brand {
+        position: relative;
+        z-index: 1002;
+        color: var(--color-navy);
+    }
+
+    .site-header.menu-open .brand .brand-symbol {
+        border: none;
+        background: transparent;
+    }
+
+    /* Hero */
+
+    .hero {
+        min-height: 700px;
+    }
+
+    .hero-title {
+        font-size: clamp(46px, 9vw, 76px);
+    }
+
+    .hero-description {
+        max-width: 520px;
+    }
+
+    /* Introduction */
+
+    .intro-layout {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    /* Features */
+
+    .feature-row {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .feature-row.reverse .feature-image-wrap,
+    .feature-row.reverse .feature-copy {
+        order: initial;
+    }
+
+    .feature-list {
+        gap: 90px;
+    }
+
+    .feature-image-wrap {
+        height: 460px;
+    }
+
+    /* Journey */
+
+    .journey-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* CareMate & AI */
+
+    .spotlight-grid,
+    .ai-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .spotlight-image {
+        height: 460px;
+    }
+
+    /* Audience */
+
+    .audience-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Footer */
+
+    .footer-inner {
+        gap: 30px;
+    }
+}
+
+/* ==========================================
+   03 - MOBILE
+========================================== */
+
+@media (max-width: 600px) {
+
+    .container {
+        width: min(100% - 32px, var(--container-width));
+    }
+
+    /* Navbar */
+
+    .nav-links {
+        gap: 20px;
+        padding-inline: 24px;
+    }
+
+    .nav-links .nav-link {
+        font-size: 22px;
+    }
+
+    /* Brand */
+
+    .brand {
+        gap: 9px;
+    }
+
+    .brand .brand-symbol {
+        width: 38px;
+        height: 38px;
+    }
+
+    .wisal-logo-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .brand-en {
+        font-size: 19px;
+    }
+
+    .brand-ar {
+        font-size: 12px;
+    }
+
+    /* Hero */
+
+    .hero {
+        min-height: 680px;
+    }
+
+    .hero-content {
+        padding-block: 140px 130px;
+    }
+
+    .hero-title {
+        font-size: clamp(43px, 11vw, 60px);
+        line-height: 1.13;
+    }
+
+    .hero-eyebrow {
+        font-size: 9px;
+        letter-spacing: 0.12em;
+    }
+
+    .hero-description {
+        font-size: 14px;
+        line-height: 1.8;
+        margin-top: 24px;
+    }
+
+    .hero-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .hero-bottom-label {
+        display: none;
+    }
+
+    .hero-bottom-inner {
+        justify-content: flex-end;
+    }
+
+    /* General Sections */
+
+    .section-space {
+        padding-block: 75px;
+    }
+
+    .section-heading {
+        margin-bottom: 45px;
+    }
+
+    .section-heading h2,
+    .intro-heading h2,
+    .spotlight-copy h2,
+    .ai-copy h2,
+    .final-cta h2 {
+        font-size: clamp(34px, 9vw, 48px);
+    }
+
+    /* Introduction */
+
+    .intro-copy p {
+        font-size: 16px;
+    }
+
+    /* Features */
+
+    .feature-image-wrap {
+        height: 340px;
+        border-radius: 3px 55px 3px 3px;
+    }
+
+    .feature-row.reverse .feature-image-wrap {
+        border-radius: 55px 3px 3px 3px;
+    }
+
+    .feature-copy h3 {
+        font-size: clamp(30px, 8vw, 42px);
+    }
+
+    .feature-list {
+        gap: 75px;
+    }
+
+    .feature-tags {
+        gap: 8px;
+    }
+
+    .feature-tags span {
+        padding: 8px 12px;
+        font-size: 11px;
+    }
+
+    /* Journey */
+
+    .journey-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .journey-step {
+        padding: 28px 15px 35px;
+    }
+
+    .journey-number {
+        margin-bottom: 25px;
+    }
+
+    /* CareMate */
+
+    .spotlight-image {
+        height: 360px;
+        border-radius: 80px 3px 3px 3px;
+    }
+
+    /* AI */
+
+    .insight-visual {
+        padding: 22px;
+    }
+
+    .insight-bars {
+        height: 180px;
+        gap: 10px;
+    }
+
+    /* Audience */
+
+    .audience-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .audience-card {
+        min-height: 180px;
+    }
+
+    /* Footer */
+
+    .footer-inner {
+        flex-direction: column;
+    }
+
+    .footer-links {
+        gap: 18px;
+    }
+}
+
+/* ==========================================
+   04 - VERY SMALL SCREENS
+========================================== */
+
+@media (max-width: 380px) {
+
+    .hero-title {
+        font-size: 39px;
+    }
+
+    .hero-description {
+        font-size: 13px;
+    }
+
+    .hero-actions .btn {
+        min-height: 52px;
+        padding-inline: 22px;
+    }
+
+    .brand-en {
+        font-size: 18px;
+    }
+
+    .section-heading h2 {
+        font-size: 32px;
+    }
+
+    .nav-links {
+        padding-inline: 18px;
+    }
+}
+
+/* ==========================================
+   05 - SHORT MOBILE SCREENS
+========================================== */
+
+@media (max-width: 900px) and (max-height: 650px) {
+
+    .nav-links {
+        justify-content: flex-start;
+        gap: 15px;
+        padding-block: 90px 30px;
+    }
+
+    .nav-links .nav-link {
+        font-size: 20px;
+    }
+
+    .mobile-actions {
+        gap: 15px;
+        margin-top: 10px;
+    }
+}
+
+/* ==========================================
+   06 - RTL MOBILE SUPPORT
+========================================== */
+
+@media (max-width: 900px) {
+
+    html[dir="rtl"] .nav-links {
+        direction: rtl;
+        text-align: right;
+    }
+
+    html[dir="rtl"] .mobile-actions {
+        align-items: flex-start;
+    }
+
+    html[dir="rtl"] .menu-toggle {
+        direction: ltr;
+    }
+}
+
+/* ==========================================
+   07 - REDUCED MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .nav-links,
+    .menu-toggle span {
+        transition: none;
+    }
+}
+
+/* ==========================================
+   END OF WISAL RESPONSIVE.CSS
+========================================== */

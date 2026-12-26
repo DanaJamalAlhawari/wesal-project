@@ -13,6 +13,90 @@ use Illuminate\Validation\ValidationException;
 
 class HomeCareTaskController extends Controller
 {
+    public function myTasks(Request $request)
+    {
+        $filters = $request->validate([
+            'status' => 'nullable|in:pending,in_progress,completed,cancelled',
+            'per_page' => 'nullable|integer|min:1|max:100',
+        ]);
+
+        $query = HomeCareTask::query()
+            ->whereHas('assignedMember', function ($memberQuery) use ($request) {
+                $memberQuery->where('user_id', $request->user()->id)
+                    ->where('is_active', true)
+                    ->whereHas('careGroup', function ($groupQuery) use ($request) {
+                        $groupQuery->where('is_active', true)
+                            ->where(fn ($q) => $q->whereNull('start_date')->orWhereDate('start_date', '<=', today()))
+                            ->where(fn ($q) => $q->whereNull('end_date')->orWhereDate('end_date', '>=', today()))
+                            ->whereHas('patient.caregiverLinks', function ($linkQuery) use ($request) {
+                                $linkQuery->where('caregiver_id', $request->user()->id)
+                                    ->where('is_active', true)
+                                    ->where(function ($dateQuery) {
+                                        $dateQuery->whereNull('valid_from')
+                                            ->orWhere('valid_from', '<=', now());
+                                    })
+                                    ->where(function ($dateQuery) {
+                                        $dateQuery->whereNull('valid_until')
+                                            ->orWhere('valid_until', '>=', now());
+                                    });
+                            });
+                    });
+            })
+            ->with($this->relationships());
+
+        if (isset($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        $tasks = $query->orderBy('scheduled_at')
+            ->paginate($filters['per_page'] ?? 15)
+            ->withQueryString();
+        $tasks->through(fn ($task) => $this->formatTask($task));
+
+        return response()->json(['success' => true, 'home_care_tasks' => $tasks]);
+    }
+
+    public function startMyTask(Request $request, HomeCareTask $homeCareTask)
+    {
+        return DB::transaction(function () use ($request, $homeCareTask) {
+            $homeCareTask = HomeCareTask::lockForUpdate()->findOrFail($homeCareTask->id);
+            if ($request->user()->role !== 'admin' && !$this->isAssignedCaregiver($request, $homeCareTask)) {
+                return response()->json(['success' => false, 'message' => 'This task is not assigned to you.'], 403);
+            }
+
+            if ($homeCareTask->status !== 'pending') {
+                return response()->json(['success' => false, 'message' => 'Only pending tasks can be started.'], 409);
+            }
+
+            $homeCareTask->update(['status' => 'in_progress']);
+            return response()->json(['success' => true, 'home_care_task' => $this->taskDetails($homeCareTask)]);
+        });
+    }
+
+    public function completeMyTask(Request $request, HomeCareTask $homeCareTask)
+    {
+        return DB::transaction(function () use ($request, $homeCareTask) {
+            $homeCareTask = HomeCareTask::lockForUpdate()->findOrFail($homeCareTask->id);
+            if ($request->user()->role !== 'admin' && !$this->isAssignedCaregiver($request, $homeCareTask)) {
+                return response()->json(['success' => false, 'message' => 'This task is not assigned to you.'], 403);
+            }
+
+            if (!in_array($homeCareTask->status, ['pending', 'in_progress'], true)) {
+                return response()->json(['success' => false, 'message' => 'This task cannot be completed in its current status.'], 409);
+            }
+
+            $data = $request->validate(['completion_notes' => 'nullable|string|max:5000']);
+            $homeCareTask->update([
+                'status' => 'completed',
+                'completed_by' => $request->user()->id,
+                'completed_at' => now(),
+                'completion_notes' => $data['completion_notes'] ?? null,
+            ]);
+
+            return response()->json(['success' => true, 'home_care_task' => $this->taskDetails($homeCareTask)]);
+        });
+    }
+
     // Display all home care tasks
     public function index(Request $request)
     {
@@ -700,7 +784,7 @@ class HomeCareTaskController extends Controller
         }
 
         $user = $member->user()
-            ->where('role', 'family')
+            ->where('role', 'caregiver')
             ->where('status', 'active')
             ->lockForUpdate()
             ->first();
@@ -836,5 +920,27 @@ class HomeCareTaskController extends Controller
             ->findOrFail($homeCareTask->id);
 
         return $this->formatTask($task);
+    }
+
+    private function isAssignedCaregiver(Request $request, HomeCareTask $task): bool
+    {
+        $authorization = $task->careGroup
+            ? PatientCaregiver::query()
+                ->where('patient_id', $task->careGroup->patient_id)
+                ->where('caregiver_id', $request->user()->id)
+                ->first()
+            : null;
+
+        return $request->user()->role === 'caregiver'
+            && $task->assignedMember !== null
+            && (int) $task->assignedMember->user_id === (int) $request->user()->id
+            && $task->assignedMember->is_active
+            && $task->careGroup !== null
+            && $task->careGroup->is_active
+            && $task->careGroup->patient()->exists()
+            && ($task->careGroup->start_date === null || $task->careGroup->start_date->lte(today()))
+            && ($task->careGroup->end_date === null || $task->careGroup->end_date->gte(today()))
+            && $authorization !== null
+            && $authorization->isAuthorizationValid();
     }
 }

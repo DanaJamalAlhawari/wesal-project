@@ -15,7 +15,7 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'search' => 'nullable|string|max:150',
-            'role' => 'nullable|in:admin,doctor,nurse,patient,family',
+            'role' => 'nullable|in:admin,doctor,nurse,patient,caregiver',
             'status' => 'nullable|in:active,inactive,suspended',
             'per_page' => 'nullable|integer|min:1|max:100',
         ]);
@@ -74,7 +74,7 @@ class UserController extends Controller
             'gender' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:255',
 
-            'role' => 'required|in:admin,doctor,nurse,patient,family',
+            'role' => 'required|in:admin,doctor,nurse,patient,caregiver',
             'status' => 'sometimes|in:active,inactive,suspended',
 
             'preferred_language' => 'sometimes|in:en,ar',
@@ -141,7 +141,7 @@ class UserController extends Controller
             'gender' => 'sometimes|nullable|string|max:20',
             'address' => 'sometimes|nullable|string|max:255',
 
-            'role' => 'sometimes|required|in:admin,doctor,nurse,patient,family',
+            'role' => 'sometimes|required|in:admin,doctor,nurse,patient,caregiver',
             'status' => 'sometimes|required|in:active,inactive,suspended',
 
             'preferred_language' => 'sometimes|required|in:en,ar',

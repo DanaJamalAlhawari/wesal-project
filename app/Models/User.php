@@ -109,6 +109,11 @@ class User extends Authenticatable
         return $this->hasMany(DischargePlan::class, 'approved_by');
     }
 
+    public function updatedDischargePlans()
+    {
+        return $this->hasMany(DischargePlan::class, 'updated_by');
+    }
+
     // Patient Caregivers
     public function caregiverLinks()
     {
@@ -116,6 +121,11 @@ class User extends Authenticatable
             PatientCaregiver::class,
             'caregiver_id'
         );
+    }
+
+    public function sentCaregiverInvitations()
+    {
+        return $this->hasMany(CaregiverInvitation::class, 'invited_by');
     }
 
     public function authorizedCaregivers()
@@ -215,7 +225,12 @@ class User extends Authenticatable
 
     public function isFamily(): bool
     {
-        return $this->role === 'family';
+        return $this->role === 'caregiver';
+    }
+
+    public function isCaregiver(): bool
+    {
+        return $this->role === 'caregiver';
     }
 
     public function isActive(): bool
