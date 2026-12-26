@@ -10,6 +10,36 @@ use Illuminate\Http\Request;
 
 class ClinicalPortalController extends Controller
 {
+    public function doctorDashboard(Request $request)
+    {
+        $request->validate(['hospital_page' => 'sometimes|integer|min:1', 'discharged_page' => 'sometimes|integer|min:1']);
+        $base = Admission::where('doctor_id', $request->user()->id)->whereHas('patient');
+        $current = (clone $base)->where('status', 'admitted');
+        $hospital = (clone $current)->whereIn('id', (clone $current)->selectRaw('MAX(id)')->groupBy('patient_id'));
+        $discharged = (clone $base)->where('status', 'discharged')
+            ->whereNotIn('patient_id', (clone $current)->select('patient_id'))
+            ->whereIn('id', (clone $base)->where('status', 'discharged')->selectRaw('MAX(id)')->groupBy('patient_id'));
+        $relations = ['patient:id,first_name,last_name,medical_record_number', 'room:id,room_number'];
+        return response()->json([
+            'hospital' => $hospital->with($relations)->latest('admission_date')->orderByDesc('id')->paginate(15, ['*'], 'hospital_page'),
+            'discharged' => $discharged->with($relations)->latest('discharge_date')->orderByDesc('id')->paginate(15, ['*'], 'discharged_page'),
+        ]);
+    }
+
+    public function doctorAdmission(Request $request, Admission $admission)
+    {
+        abort_unless((int) $admission->doctor_id === (int) $request->user()->id, 403);
+        abort_unless(in_array($admission->status, ['admitted', 'discharged'], true), 409);
+        $admission->load('patient', 'room:id,room_number');
+        abort_unless($admission->patient, 404);
+        return response()->json(['admission' => [
+            ...$admission->only(['id', 'patient_id', 'status', 'admission_date', 'discharge_date', 'admission_reason', 'diagnosis']),
+            'patient' => $admission->patient->only(['id', 'first_name', 'last_name', 'medical_record_number',
+                'date_of_birth', 'gender', 'blood_type', 'medical_history', 'allergies']),
+            'room' => $admission->room,
+        ]]);
+    }
+
     public function patients(Request $request)
     {
         $patients = Patient::query()->whereHas('admissions', function ($query) use ($request) {
@@ -46,8 +76,7 @@ class ClinicalPortalController extends Controller
         if ($request->user()->role === 'doctor') {
             $query->where('doctor_id', $request->user()->id);
         } else {
-            $query->whereHas('admission.careTasks', fn ($q) =>
-                $q->where('assigned_nurse_id', $request->user()->id));
+            $query->whereHas('admission', fn ($q) => \App\Services\NursingAccess::scope($q, $request->user()));
         }
 
         return response()->json(['success' => true, 'appointments' => $query
@@ -68,8 +97,7 @@ class ClinicalPortalController extends Controller
         if ($request->user()->role === 'doctor') {
             $query->where('doctor_id', $request->user()->id);
         } else {
-            $query->whereHas('careTasks', fn ($q) =>
-                $q->where('assigned_nurse_id', $request->user()->id));
+            \App\Services\NursingAccess::scope($query, $request->user());
         }
     }
 

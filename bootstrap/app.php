@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => AdminMiddleware::class,
             'role' => RoleMiddleware::class,
+            'family' => \App\Http\Middleware\FamilyAccessMiddleware::class,
         ]);
 
     })

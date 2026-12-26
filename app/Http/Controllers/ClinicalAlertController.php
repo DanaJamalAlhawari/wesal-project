@@ -38,9 +38,7 @@ class ClinicalAlertController extends Controller
                 $admissionQuery->where('doctor_id', $request->user()->id);
             });
         } elseif ($request->user()->role === 'nurse') {
-            $query->whereHas('admission.careTasks', function ($taskQuery) use ($request) {
-                $taskQuery->where('assigned_nurse_id', $request->user()->id);
-            });
+            $query->whereHas('admission', fn ($q) => \App\Services\NursingAccess::scope($q, $request->user()));
         }
 
         return response()->json([
@@ -191,10 +189,10 @@ class ClinicalAlertController extends Controller
             return (int) $admission->doctor_id === (int) $request->user()->id;
         }
 
-        return $request->user()->role === 'nurse'
-            && $admission->careTasks()
-                ->where('assigned_nurse_id', $request->user()->id)
-                ->exists();
+        if ($request->user()->role !== 'nurse') return false;
+        $query = Admission::whereKey($admission->id);
+        \App\Services\NursingAccess::scope($query, $request->user());
+        return $query->exists();
     }
 
     private function canManageAlert(Request $request, ClinicalAlert $alert): bool

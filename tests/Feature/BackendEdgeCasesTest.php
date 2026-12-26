@@ -217,6 +217,10 @@ class BackendEdgeCasesTest extends TestCase
 
     public function test_pending_hospital_task_cannot_start_or_complete_after_discharge(): void
     {
+        Schema::create('departments', function (Blueprint $t) { $t->id(); $t->boolean('is_active'); });
+        Schema::create('rooms', function (Blueprint $t) { $t->id(); $t->unsignedBigInteger('department_id'); });
+        Schema::table('admissions', fn (Blueprint $t) => $t->unsignedBigInteger('room_id')->nullable());
+        (require database_path('migrations/2026_12_26_000011_create_nurse_shifts_table.php'))->up();
         Schema::create('care_tasks', function (Blueprint $t) {
             $t->id(); $t->unsignedBigInteger('admission_id');
             $t->unsignedBigInteger('assigned_nurse_id'); $t->string('status');
@@ -224,8 +228,8 @@ class BackendEdgeCasesTest extends TestCase
         DB::table('care_tasks')->insert(['id' => 1, 'admission_id' => 1, 'assigned_nurse_id' => 2, 'status' => 'pending']);
         DB::table('admissions')->where('id', 1)->update(['status' => 'discharged']);
         $this->loginAs(2);
-        $this->patchJson('/api/care-tasks/1/start')->assertStatus(409);
-        $this->patchJson('/api/care-tasks/1/complete')->assertStatus(409);
+        $this->patchJson('/api/care-tasks/1/start')->assertForbidden();
+        $this->patchJson('/api/care-tasks/1/complete')->assertForbidden();
         $this->assertDatabaseHas('care_tasks', ['id' => 1, 'status' => 'pending']);
     }
 

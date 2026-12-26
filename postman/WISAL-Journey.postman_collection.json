@@ -19,7 +19,7 @@
     },
     {
       "key": "run",
-      "value": "1798292645943"
+      "value": "1798302862027"
     },
     {
       "key": "test_password",
@@ -27,11 +27,11 @@
     },
     {
       "key": "now",
-      "value": "2026-12-26T13:44:05.942Z"
+      "value": "2026-12-26T16:34:22.027Z"
     },
     {
       "key": "tomorrow",
-      "value": "2026-12-27T13:44:05.942Z"
+      "value": "2026-12-27T16:34:22.027Z"
     },
     {
       "key": "today",
@@ -597,6 +597,57 @@
       ]
     },
     {
+      "name": "Create nurse department shift",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/nurse-shifts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nurse_id\":\"{{nurse_id}}\",\"department_id\":\"{{department_id}}\",\"starts_at\":\"{{now}}\",\"ends_at\":\"{{tomorrow}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Create nurse department shift\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "Create patient profile",
       "request": {
         "method": "POST",
@@ -743,6 +794,101 @@
               "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
               "if (pm.response.code < 300) {",
               "pm.collectionVariables.set('admission_id', pm.response.json().admission.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Issue shared family code",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/patients/{{profile_id}}/family-code",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Issue shared family code\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('shared_family_code', pm.response.json().code);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Family joins using name and shared code",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/family/join",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman Family {{run}}\",\"relationship\":\"sister\",\"code\":\"{{shared_family_code}}\",\"patient_id\":\"{{profile_id}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Family joins using name and shared code\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('family_token', pm.response.json().token);",
               "}"
             ]
           }
@@ -1246,6 +1392,66 @@
       ]
     },
     {
+      "name": "Doctor schedules hospital dose",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{doctor_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/clinical/hospital-doses",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"admission_id\":\"{{admission_id}}\",\"medication_name\":\"TEST ONLY\",\"dosage\":\"Synthetic dose\",\"times\":[\"{{dose_due}}\"]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Doctor schedules hospital dose\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.collectionVariables.set('dose_id', pm.response.json().doses[0].id);",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('dose_due', new Date(Date.now()+1000).toISOString());"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "Assign nursing task",
       "request": {
         "method": "POST",
@@ -1526,7 +1732,245 @@
       ]
     },
     {
-      "name": "Record sample medication",
+      "name": "Nurse checks doctor dose",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/nursing/doses/{{dose_id}}/check",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"given\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Nurse checks doctor dose\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "setTimeout(() => {}, 1500);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate dose check blocked",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/nursing/doses/{{dose_id}}/check",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"given\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Duplicate dose check blocked\", () => pm.response.to.have.status(409));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nurse checks breakfast",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{nurse_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/nursing/admissions/{{admission_id}}/meals",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"meal\":\"breakfast\",\"status\":\"eaten\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Nurse checks breakfast\", () => pm.response.to.have.status(201));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Family receives in-app care notifications",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{family_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/family/notifications"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Family receives in-app care notifications\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "pm.test('Family notifications delivered',()=>pm.expect(pm.response.json().notifications.total).to.be.at.least(3));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Family sees hospital care history",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{family_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/family/hospital-history"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Family sees hospital care history\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Legacy nurse free-entry medication is blocked",
       "request": {
         "method": "POST",
         "header": [
@@ -1552,6 +1996,57 @@
         "url": "{{base_url}}/medication-records",
         "body": {
           "mode": "raw",
+          "raw": "{\"admission_id\":\"{{admission_id}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Legacy nurse free-entry medication is blocked\", () => pm.response.to.have.status(403));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin legacy medication import",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/medication-records",
+        "body": {
+          "mode": "raw",
           "raw": "{\"admission_id\":\"{{admission_id}}\",\"care_task_id\":\"{{task_id}}\",\"clinical_instruction_id\":\"{{instruction_id}}\",\"medication_name\":\"TEST ONLY\",\"dosage\":1,\"dosage_unit\":\"test-unit\",\"administered_at\":\"{{now}}\"}",
           "options": {
             "raw": {
@@ -1566,7 +2061,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Record sample medication\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Admin legacy medication import\", () => pm.response.to.have.status(201));",
               "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
               "if (pm.response.code < 300) {",
               "",
@@ -1633,7 +2128,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "{{nurse_token}}",
+              "value": "{{admin_token}}",
               "type": "string"
             }
           ]
@@ -2925,7 +3420,7 @@
       ]
     },
     {
-      "name": "Cannot restart hospital task after discharge",
+      "name": "No nurse access after discharge",
       "request": {
         "method": "PATCH",
         "header": [
@@ -2965,7 +3460,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Cannot restart hospital task after discharge\", () => pm.response.to.have.status(409));",
+              "pm.test(\"No nurse access after discharge\", () => pm.response.to.have.status(403));",
               "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
               "if (pm.response.code < 300) {",
               "",
@@ -4325,6 +4820,82 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"Logged out token denied\", () => pm.response.to.have.status(401));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revoke shared family code",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/patients/{{profile_id}}/family-code"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Revoke shared family code\", () => pm.response.to.have.status(200));",
+              "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
+              "if (pm.response.code < 300) {",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shared family token is revoked",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{family_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/family/profile"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Shared family token is revoked\", () => pm.response.to.have.status(401));",
               "pm.test('No internal error details', () => { const j = pm.response.json(); ['trace','file','exception'].forEach(k => pm.expect(j).not.to.have.property(k)); });",
               "if (pm.response.code < 300) {",
               "",

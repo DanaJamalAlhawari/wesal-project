@@ -3,7 +3,7 @@
 Date: 2026-12-26. Target: local Laravel HTTP API at `127.0.0.1:8000/api`.
 Runner: Newman 6.2.3 with the importable Postman v2.1 collection.
 
-Latest result after the edge-case review: **96 HTTP requests, 196 assertions, zero failures**. Duration approximately 17.2 seconds. Raw JUnit results: `latest-results.xml`.
+Latest result after nursing workflow changes: **108 HTTP requests, 221 assertions, zero failures**. Duration approximately 20.6 seconds. Raw JUnit results: `latest-results.xml`.
 
 ## Verified scenarios
 
@@ -24,11 +24,11 @@ The live run revealed debug exception details in API error responses. `bootstrap
 
 The initial collection omitted required date parameters for the report endpoint; the request was corrected. An immediate rerun correctly hit the existing login rate limit. The final run took place after the limit window expired; rate limiting was not weakened.
 
-Laravel test suite: **26 tests, 75 assertions passed**, including 24 targeted tests and two original example tests. The targeted tests use an isolated in-memory SQLite database. Detailed edge cases and fixes are listed in `../docs/BACKEND_EDGE_REVIEW.md`.
+Laravel test suite: **51 tests, 233 assertions passed**, including 49 targeted tests and two original example tests. The targeted tests use an isolated in-memory SQLite database. Nursing workflow and import details are in `../docs/NURSING_AND_POST_DISCHARGE_REVIEW.md`.
 
 ## Data and limits
 
-Synthetic test records remain in the local database for inspection, including earlier runs. The latest successful run used patient profile 30, unrelated profile 31, admission 33, discharge plan 22 and home task 28. Existing data was not reset or deleted.
+Synthetic test records remain in the local database for inspection, including earlier runs. The latest successful journey used patient profile 35, unrelated profile 36 and admission 34. A separate nurse/doctor demo was prepared for the existing demo patient 34 under admission 35. Existing data was not reset or deleted.
 
 AI was deliberately deferred by the user. Clinical thresholds and automatic medical trigger rules are not configured. This is a sequential functional test of the listed scenarios, not exhaustive coverage of every validation branch, concurrency, performance, deployment or clinical correctness. Requests mainly assert status codes; additional checks cover approval reset, released bed, invitation rights, revocation and error details.
 

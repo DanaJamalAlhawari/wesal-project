@@ -7,6 +7,9 @@ use App\Models\CareTask;
 use App\Models\VitalSign;
 use App\Models\VitalType;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Services\NursingAccess;
+use App\Services\HospitalActivityRecorder;
 
 class VitalSignController extends Controller
 {
@@ -53,12 +56,7 @@ class VitalSignController extends Controller
         }
 
         if ($request->user()->role === 'nurse') {
-            $query->where(function ($nurseQuery) use ($request) {
-                $nurseQuery->where('recorded_by', $request->user()->id)
-                    ->orWhereHas('admission.careTasks', function ($taskQuery) use ($request) {
-                        $taskQuery->where('assigned_nurse_id', $request->user()->id);
-                    });
-            });
+            $query->whereHas('admission', fn ($q) => NursingAccess::scope($q, $request->user()));
         } elseif ($request->user()->role === 'doctor') {
             $query->whereHas('admission', function ($admissionQuery) use ($request) {
                 $admissionQuery->where('doctor_id', $request->user()->id);
@@ -86,7 +84,9 @@ class VitalSignController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        $admission = Admission::findOrFail($data['admission_id']);
+        return DB::transaction(function () use ($request, $data) {
+        $admission = Admission::lockForUpdate()->findOrFail($data['admission_id']);
+        if ($request->user()->role === 'nurse') NursingAccess::requireAccess($request->user(), $admission);
         $type = VitalType::findOrFail($data['vital_type_id']);
 
         if (!$type->is_active) {
@@ -135,15 +135,6 @@ class VitalSignController extends Controller
                     'message' => 'The care task is not assigned to this nurse or admission.',
                 ], 403);
             }
-        } elseif ($request->user()->role === 'nurse'
-            && !CareTask::query()
-                ->where('admission_id', $admission->id)
-                ->where('assigned_nurse_id', $request->user()->id)
-                ->exists()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'A nurse must be assigned to a care task for this admission before recording vital signs.',
-            ], 403);
         }
 
         $sign = VitalSign::create([
@@ -160,6 +151,8 @@ class VitalSignController extends Controller
             'notes' => $data['notes'] ?? null,
         ]);
 
+        HospitalActivityRecorder::record($admission, $request->user()->id, 'vital_recorded', 'تم تسجيل علامة حيوية: '.$type->label_ar);
+
         return response()->json([
             'success' => true,
             'message' => 'Vital sign recorded.',
@@ -169,17 +162,12 @@ class VitalSignController extends Controller
                 'recordedBy:id,first_name,last_name,role',
             ]),
         ], 201);
+        });
     }
 
     public function show(Request $request, VitalSign $vitalSign)
     {
-        if ($request->user()->role === 'nurse'
-            && (int) $vitalSign->recorded_by !== (int) $request->user()->id
-            && !$vitalSign->admission->careTasks()
-                ->where('assigned_nurse_id', $request->user()->id)
-                ->exists()) {
-            return response()->json(['success' => false, 'message' => 'Not allowed.'], 403);
-        }
+        if ($request->user()->role === 'nurse') NursingAccess::requireAccess($request->user(), $vitalSign->admission);
 
         if ($request->user()->role === 'doctor'
             && (int) $vitalSign->admission()->value('doctor_id') !== (int) $request->user()->id) {

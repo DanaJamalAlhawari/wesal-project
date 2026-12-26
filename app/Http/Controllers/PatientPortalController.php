@@ -9,6 +9,7 @@ use App\Models\HomeCareTask;
 use App\Models\ClinicalInstruction;
 use App\Models\VitalSign;
 use App\Models\MedicationRecord;
+use App\Models\FamilyMember;
 use Illuminate\Http\Request;
 
 class PatientPortalController extends Controller
@@ -95,6 +96,12 @@ class PatientPortalController extends Controller
 
     private function requireAccess(Request $request, Patient $patient, string $required): void
     {
+        if ($request->user() instanceof FamilyMember) {
+            abort_unless($request->user()->hasValidAccess()
+                && (int) $request->user()->patient_id === (int) $patient->id, 403);
+            return;
+        }
+
         if ($request->user()->role === 'patient') {
             abort_unless((int) $patient->user_id === (int) $request->user()->id, 403);
             return;

@@ -39,12 +39,7 @@ class MedicationRecordController extends Controller
         }
 
         if ($request->user()->role === 'nurse') {
-            $query->where(function ($nurseQuery) use ($request) {
-                $nurseQuery->where('administered_by', $request->user()->id)
-                    ->orWhereHas('admission.careTasks', function ($taskQuery) use ($request) {
-                        $taskQuery->where('assigned_nurse_id', $request->user()->id);
-                    });
-            });
+            $query->whereHas('admission', fn ($q) => \App\Services\NursingAccess::scope($q, $request->user()));
         } elseif ($request->user()->role === 'doctor') {
             $query->whereHas('admission', fn ($q) => $q->where('doctor_id', $request->user()->id));
         }
@@ -128,13 +123,7 @@ class MedicationRecordController extends Controller
 
     public function show(Request $request, MedicationRecord $medicationRecord)
     {
-        if ($request->user()->role === 'nurse'
-            && (int) $medicationRecord->administered_by !== (int) $request->user()->id
-            && !$medicationRecord->admission->careTasks()
-                ->where('assigned_nurse_id', $request->user()->id)
-                ->exists()) {
-            return response()->json(['success' => false, 'message' => 'Not allowed.'], 403);
-        }
+        if ($request->user()->role === 'nurse') \App\Services\NursingAccess::requireAccess($request->user(), $medicationRecord->admission);
 
         if ($request->user()->role === 'doctor'
             && (int) $medicationRecord->admission()->value('doctor_id') !== (int) $request->user()->id) {

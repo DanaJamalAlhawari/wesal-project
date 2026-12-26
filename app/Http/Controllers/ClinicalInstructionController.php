@@ -31,9 +31,7 @@ class ClinicalInstructionController extends Controller
         }
 
         if ($request->user()->role === 'nurse') {
-            $query->whereHas('careTasks', function ($taskQuery) use ($request) {
-                $taskQuery->where('assigned_nurse_id', $request->user()->id);
-            });
+            $query->whereHas('admission', fn ($q) => \App\Services\NursingAccess::scope($q, $request->user()));
         }
 
         foreach (['admission_id', 'status', 'priority'] as $field) {
@@ -259,9 +257,9 @@ class ClinicalInstructionController extends Controller
         }
 
         if ($request->user()->role === 'nurse') {
-            return $instruction->careTasks()
-                ->where('assigned_nurse_id', $request->user()->id)
-                ->exists();
+            $query = $instruction->admission();
+            \App\Services\NursingAccess::scope($query, $request->user());
+            return $query->exists();
         }
 
         return false;

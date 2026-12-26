@@ -37,6 +37,7 @@ class CareTaskController extends Controller
 
         if ($request->user()->role === 'nurse') {
             $query->where('assigned_nurse_id', $request->user()->id);
+            $query->whereHas('admission', fn ($q) => \App\Services\NursingAccess::scope($q, $request->user()));
         }
 
         return response()->json([
@@ -68,11 +69,7 @@ class CareTaskController extends Controller
 
         $admission = Admission::findOrFail($data['admission_id']);
 
-        // Only Admin establishes a nurse's first assignment to an admission.
-        if ($request->user()->role === 'nurse'
-            && !$admission->careTasks()->where('assigned_nurse_id', $request->user()->id)->exists()) {
-            return $this->forbidden();
-        }
+        if ($request->user()->role === 'nurse') \App\Services\NursingAccess::requireAccess($request->user(), $admission);
 
         if (
             $request->user()->role === 'nurse'
@@ -282,6 +279,9 @@ class CareTaskController extends Controller
 
     private function canAccessTask(Request $request, CareTask $careTask): bool
     {
+        if ($request->user()->role === 'nurse') {
+            \App\Services\NursingAccess::requireAccess($request->user(), $careTask->admission);
+        }
         return $request->user()->role === 'admin'
             || (
                 $request->user()->role === 'nurse'

@@ -27,9 +27,12 @@ for (const role of ['doctor','nurse','patient','caregiver']) {
 }
 add('Create department','POST','/departments','admin',{name:'Postman Test {{run}}'},201,save('department_id','pm.response.json().department.id'));
 add('Create room','POST','/rooms','admin',{department_id:'{{department_id}}',room_number:'PM-{{run}}',capacity:1},201,save('room_id','pm.response.json().room.id'));
+add('Create nurse department shift','POST','/nurse-shifts','admin',{nurse_id:'{{nurse_id}}',department_id:'{{department_id}}',starts_at:'{{now}}',ends_at:'{{tomorrow}}'},201);
 add('Create patient profile','POST','/patients','admin',{user_id:'{{patient_id}}',medical_record_number:'PM-{{run}}',first_name:'Fake',last_name:'Postman',date_of_birth:'2000-01-01'},201,save('profile_id','pm.response.json().patient.id'));
 add('Create unrelated patient','POST','/patients','admin',{medical_record_number:'OTHER-{{run}}',first_name:'Other',last_name:'Fake',date_of_birth:'2000-01-01'},201,save('other_id','pm.response.json().patient.id'));
 add('Admit patient','POST','/admissions','admin',{patient_id:'{{profile_id}}',doctor_id:'{{doctor_id}}',room_id:'{{room_id}}'},201,save('admission_id','pm.response.json().admission.id'));
+add('Issue shared family code','POST','/patients/{{profile_id}}/family-code','admin',{},200,save('shared_family_code','pm.response.json().code'));
+add('Family joins using name and shared code','POST','/family/join',null,{name:'Postman Family {{run}}',relationship:'sister',code:'{{shared_family_code}}',patient_id:'{{profile_id}}'},200,save('family_token','pm.response.json().token'));
 add('Duplicate admission blocked','POST','/admissions','admin',{patient_id:'{{profile_id}}',doctor_id:'{{doctor_id}}',room_id:'{{room_id}}'},409);
 add('Discharge without plan blocked','PATCH','/admissions/{{admission_id}}/discharge','admin',{},409);
 add('Doctor sees own patient','GET','/clinical/patients','doctor');
@@ -41,15 +44,24 @@ add('Doctor cannot see unrelated patient','GET','/clinical/patients/{{other_id}}
 add('Patient cannot access Admin dashboard','GET','/dashboard','patient',null,403);
 add('Patient cannot see unrelated patient','GET','/portal/patients/{{other_id}}','patient',null,403);
 add('Create doctor instruction','POST','/clinical-instructions','doctor',{admission_id:'{{admission_id}}',title:'Postman sample instruction',description:'Synthetic test only',visible_to_patient:true,visible_to_family:true},201,save('instruction_id','pm.response.json().instruction.id'));
+add('Doctor schedules hospital dose','POST','/clinical/hospital-doses','doctor',{admission_id:'{{admission_id}}',medication_name:'TEST ONLY',dosage:'Synthetic dose',times:['{{dose_due}}']},201,save('dose_id','pm.response.json().doses[0].id'));
+items.at(-1).event.push({listen:'prerequest',script:{type:'text/javascript',exec:["pm.variables.set('dose_due', new Date(Date.now()+1000).toISOString());"]}});
 add('Assign nursing task','POST','/care-tasks','admin',{admission_id:'{{admission_id}}',clinical_instruction_id:'{{instruction_id}}',assigned_nurse_id:'{{nurse_id}}',title:'Postman sample task',scheduled_at:'{{tomorrow}}'},201,save('task_id','pm.response.json().task.id'));
 add('Nurse sees assigned patients','GET','/clinical/patients','nurse');
 add('Nurse starts task','PATCH','/care-tasks/{{task_id}}/start','nurse',{});
 add('Vital catalog','GET','/vital-types','nurse',null,200,save('bp_id',"pm.response.json().vital_types.find(t => t.code === 'blood_pressure').id"));
 add('BP missing second value rejected','POST','/vital-signs','nurse',{admission_id:'{{admission_id}}',vital_type_id:'{{bp_id}}',value:120,measured_at:'{{now}}'},422);
 add('Record synthetic BP','POST','/vital-signs','nurse',{admission_id:'{{admission_id}}',care_task_id:'{{task_id}}',vital_type_id:'{{bp_id}}',value:120,secondary_value:80,unit:'mmHg',measured_at:'{{now}}'},201,save('vital_id','pm.response.json().vital_sign.id'));
-add('Record sample medication','POST','/medication-records','nurse',{admission_id:'{{admission_id}}',care_task_id:'{{task_id}}',clinical_instruction_id:'{{instruction_id}}',medication_name:'TEST ONLY',dosage:1,dosage_unit:'test-unit',administered_at:'{{now}}'},201);
+add('Nurse checks doctor dose','PATCH','/nursing/doses/{{dose_id}}/check','nurse',{status:'given'});
+items.at(-1).event.push({listen:'prerequest',script:{type:'text/javascript',exec:['setTimeout(() => {}, 1500);']}});
+add('Duplicate dose check blocked','PATCH','/nursing/doses/{{dose_id}}/check','nurse',{status:'given'},409);
+add('Nurse checks breakfast','POST','/nursing/admissions/{{admission_id}}/meals','nurse',{meal:'breakfast',status:'eaten'},201);
+add('Family receives in-app care notifications','GET','/family/notifications','family',null,200,"pm.test('Family notifications delivered',()=>pm.expect(pm.response.json().notifications.total).to.be.at.least(3));");
+add('Family sees hospital care history','GET','/family/hospital-history','family');
+add('Legacy nurse free-entry medication is blocked','POST','/medication-records','nurse',{admission_id:'{{admission_id}}'},403);
+add('Admin legacy medication import','POST','/medication-records','admin',{admission_id:'{{admission_id}}',care_task_id:'{{task_id}}',clinical_instruction_id:'{{instruction_id}}',medication_name:'TEST ONLY',dosage:1,dosage_unit:'test-unit',administered_at:'{{now}}'},201);
 add('Doctor reads medication history','GET','/medication-records?admission_id={{admission_id}}','doctor');
-add('Medication overflow rejected','POST','/medication-records','nurse',{admission_id:'{{admission_id}}',clinical_instruction_id:'{{instruction_id}}',medication_name:'TEST ONLY',dosage:100000000,dosage_unit:'test-unit',administered_at:'{{now}}'},422);
+add('Medication overflow rejected','POST','/medication-records','admin',{admission_id:'{{admission_id}}',clinical_instruction_id:'{{instruction_id}}',medication_name:'TEST ONLY',dosage:100000000,dosage_unit:'test-unit',administered_at:'{{now}}'},422);
 add('Future vital rejected','POST','/vital-signs','nurse',{admission_id:'{{admission_id}}',vital_type_id:'{{bp_id}}',value:120,secondary_value:80,unit:'mmHg',measured_at:'{{tomorrow}}'},422);
 add('Complete nurse task','PATCH','/care-tasks/{{task_id}}/complete','nurse',{completion_notes:'Test complete'});
 add('Repeat completion blocked','PATCH','/care-tasks/{{task_id}}/complete','nurse',{},409);
@@ -75,7 +87,7 @@ add('Unapproved discharge blocked','PATCH','/admissions/{{admission_id}}/dischar
 add('Reapprove plan','PATCH','/discharge-plans/{{plan_id}}/approve','doctor',{});
 add('Discharge patient','PATCH','/admissions/{{admission_id}}/discharge','admin',{});
 add('Room released','GET','/rooms/{{room_id}}','admin',null,200,"pm.test('Bed released',()=>pm.expect(pm.response.json().available_beds).to.eql(1));");
-add('Cannot restart hospital task after discharge','PATCH','/care-tasks/{{task_id}}/start','nurse',{},409);
+add('No nurse access after discharge','PATCH','/care-tasks/{{task_id}}/start','nurse',{},403);
 add('Create home care group','POST','/care-groups','admin',{patient_id:'{{profile_id}}',discharge_plan_id:'{{plan_id}}',name:'Postman home {{run}}'},201,save('group_id','pm.response.json().care_group.id'));
 add('Caregiver cannot manage groups','POST','/care-groups','caregiver',{patient_id:'{{profile_id}}',name:'Forbidden'},403);
 add('Add caregiver group member','POST','/care-group-members','admin',{care_group_id:'{{group_id}}',user_id:'{{caregiver_id}}'},201,save('member_id','pm.response.json().care_group_member.id'));
@@ -94,6 +106,8 @@ add('Revoked access blocked','GET','/portal/patients/{{profile_id}}','caregiver'
 add('Revoked task list empty','GET','/my/home-care-tasks','caregiver',null,200,"pm.test('No tasks after revocation',()=>pm.expect(pm.response.json().home_care_tasks.data).to.have.length(0));");
 for (const role of ['doctor','nurse','patient','caregiver']) add(role+' logout','POST','/logout',role,{});
 add('Logged out token denied','GET','/profile','caregiver',null,401);
+add('Revoke shared family code','DELETE','/patients/{{profile_id}}/family-code','admin');
+add('Shared family token is revoked','GET','/family/profile','family',null,401);
 add('Admin logout','POST','/logout','admin',{});
 const collection={info:{name:'WISAL - Full patient journey (fake data)',schema:'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',description:'Creates synthetic records with a unique run suffix. Set admin_password before running. Records remain for inspection. No AI calls.'},variable:Object.entries(variables).map(([key,value])=>({key,value})),item:items};
 collection.event = [{listen:'prerequest',script:{type:'text/javascript',exec:[
