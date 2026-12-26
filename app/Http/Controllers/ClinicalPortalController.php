@@ -12,8 +12,15 @@ class ClinicalPortalController extends Controller
 {
     public function doctorDashboard(Request $request)
     {
-        $request->validate(['hospital_page' => 'sometimes|integer|min:1', 'discharged_page' => 'sometimes|integer|min:1']);
+        $request->validate(['hospital_page' => 'sometimes|integer|min:1', 'discharged_page' => 'sometimes|integer|min:1', 'q' => 'nullable|string|max:100']);
         $base = Admission::where('doctor_id', $request->user()->id)->whereHas('patient');
+        if ($request->filled('q')) {
+            $words = preg_split('/\s+/u', trim($request->input('q')));
+            $base->whereHas('patient', function ($query) use ($words) {
+                foreach ($words as $word) $query->where(fn ($q) => $q->where('first_name', 'like', '%'.$word.'%')
+                    ->orWhere('last_name', 'like', '%'.$word.'%')->orWhere('medical_record_number', 'like', '%'.$word.'%'));
+            });
+        }
         $current = (clone $base)->where('status', 'admitted');
         $hospital = (clone $current)->whereIn('id', (clone $current)->selectRaw('MAX(id)')->groupBy('patient_id'));
         $discharged = (clone $base)->where('status', 'discharged')
@@ -32,7 +39,8 @@ class ClinicalPortalController extends Controller
         abort_unless(in_array($admission->status, ['admitted', 'discharged'], true), 409);
         $admission->load('patient', 'room:id,room_number');
         abort_unless($admission->patient, 404);
-        return response()->json(['admission' => [
+        return response()->json(['stays' => Admission::where('doctor_id', $request->user()->id)->where('patient_id', $admission->patient_id)
+            ->whereIn('status', ['admitted','discharged'])->latest('id')->get(['id','status','admission_date','discharge_date']), 'admission' => [
             ...$admission->only(['id', 'patient_id', 'status', 'admission_date', 'discharge_date', 'admission_reason', 'diagnosis']),
             'patient' => $admission->patient->only(['id', 'first_name', 'last_name', 'medical_record_number',
                 'date_of_birth', 'gender', 'blood_type', 'medical_history', 'allergies']),

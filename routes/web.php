@@ -15,3 +15,5 @@ Route::get('/backend-test', function () {
     abort_unless(app()->environment('local', 'testing'), 404);
     return view('backend-test');
 });
+
+Route::view('/doctor', 'doctor')->name('doctor');

@@ -1,5 +1,6 @@
 <section id="doctor-dashboard" class="card" hidden>
     <h2>مرضاي</h2>
+    <form id="doctor-patient-search" class="filters"><label>بحث بالاسم أو رقم الملف<input id="doctor-search" maxlength="100" placeholder="ابحث عن مريض…"></label><button>بحث</button><button id="doctor-clear-search" type="button" class="secondary">عرض الجميع</button></form>
     <button id="doctor-refresh-dashboard" type="button">تحديث قائمة مرضاي</button>
     <h3>داخل المستشفى — <span id="doctor-hospital-count">0</span></h3>
     <div id="doctor-hospital-patients"></div><div id="doctor-hospital-pages"></div>
@@ -10,6 +11,7 @@
 </section>
 <section id="doctor-patient-file" class="card" hidden>
     <h2 id="doctor-file-title"></h2><div id="doctor-file-details"></div>
+    <label id="doctor-stay-label" hidden>دخولات هذا المريض المرتبطة بك<select id="doctor-file-stay"></select></label>
     <div class="actions">
         <button id="doctor-tab-hospital" type="button">أدوية المستشفى وجرعاتها</button>
         <button id="doctor-tab-plan" type="button">خطة ما بعد الخروج</button>

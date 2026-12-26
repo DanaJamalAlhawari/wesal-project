@@ -2,7 +2,7 @@
 let selectedDoctorAdmission = null, hospitalPatientPage = 1, dischargedPatientPage = 1;
 
 async function loadDoctorDashboard(hospitalPage = 1, dischargedPage = 1) {
-    const result = await api('/clinical/doctor-dashboard?hospital_page=' + hospitalPage + '&discharged_page=' + dischargedPage);
+    const result = await api('/clinical/doctor-dashboard?hospital_page=' + hospitalPage + '&discharged_page=' + dischargedPage + '&q=' + encodeURIComponent(el('doctor-search').value));
     hospitalPatientPage = result.hospital.current_page; dischargedPatientPage = result.discharged.current_page;
     renderDoctorPatients(result.hospital, 'hospital'); renderDoctorPatients(result.discharged, 'discharged');
 }
@@ -34,7 +34,8 @@ function showDoctorSection(section) {
     el(ids[section]).scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function openDoctorPatient(id) {
-    const admission = (await api('/clinical/admissions/' + id)).admission;
+    const result = await api('/clinical/admissions/' + id);
+    const admission = result.admission;
     closeDoctorPatient(); selectedDoctorAdmission = admission;
     const patient = admission.patient;
     el('doctor-file-title').textContent = 'ملف المريض: ' + patient.first_name + ' ' + patient.last_name;
@@ -47,6 +48,10 @@ async function openDoctorPatient(id) {
     ];
     fields.forEach(([label,value]) => { if (value) textRow(details,label + ': ' + value); });
     el('doctor-patient-file').hidden = false;
+    el('doctor-dashboard').hidden = true;
+    if (typeof hideWorkspacePanels === 'function') hideWorkspacePanels();
+    options(el('doctor-file-stay'), result.stays || [], stay => '#' + stay.id + ' — ' + (stay.status === 'admitted' ? 'داخل المستشفى' : 'خرج') + ' — ' + displayTime(stay.admission_date));
+    el('doctor-file-stay').value = admission.id; el('doctor-stay-label').hidden = (result.stays || []).length < 2;
     el('doctor-tab-hospital').hidden = admission.status !== 'admitted';
     options(el('follow-up-admission'), [admission], a => '#' + a.id + ' — ' + patient.first_name + ' ' + patient.last_name);
     el('follow-up-admission').value = admission.id; resetFollowUpEditor();
@@ -86,7 +91,10 @@ async function loadDoctorHospitalVitals(page = 1) {
 button('doctor-tab-hospital', async () => showDoctorSection('hospital'));
 button('doctor-tab-plan', async () => showDoctorSection('plan'));
 button('doctor-tab-readings', async () => { await loadDoctorReadings(); showDoctorSection('readings'); });
-button('doctor-close-file', async () => { closeDoctorPatient(); el('doctor-dashboard').scrollIntoView({behavior:'smooth'}); });
+button('doctor-close-file', async () => { closeDoctorPatient(); el('doctor-dashboard').hidden = false; el('doctor-dashboard').scrollIntoView({behavior:'smooth'}); });
 button('doctor-refresh-dashboard', async () => { closeDoctorPatient(); await loadDoctorDashboard(); });
 button('doctor-refresh-readings', () => loadDoctorReadings());
+form('doctor-patient-search', async () => { closeDoctorPatient(); await loadDoctorDashboard(); });
+button('doctor-clear-search', async () => { el('doctor-search').value = ''; await loadDoctorDashboard(); });
+el('doctor-file-stay').addEventListener('change', () => run(() => openDoctorPatient(requiredId('doctor-file-stay'))));
 </script>

@@ -30,6 +30,7 @@ use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\NurseShiftController;
 use App\Http\Controllers\NursingCareController;
 use App\Http\Controllers\MedicationOrderController;
+use App\Http\Controllers\DoctorWorkspaceController;
 
 Route::middleware(['auth:sanctum', 'role:doctor'])->group(function () {
     Route::get('/clinical/medication-forms', [MedicationOrderController::class, 'forms']);
@@ -116,6 +117,9 @@ Route::patch('/clinical/appointments/{appointment}/complete', [ClinicalPortalCon
 Route::middleware(['auth:sanctum', 'role:doctor'])->group(function () {
     Route::get('/clinical/discharge-plans', [ClinicalPortalController::class, 'dischargePlans']);
     Route::get('/clinical/doctor-dashboard', [ClinicalPortalController::class, 'doctorDashboard']);
+    Route::get('/clinical/doctor-workspace/overview', [DoctorWorkspaceController::class, 'overview']);
+    Route::get('/clinical/doctor-workspace/queue', [DoctorWorkspaceController::class, 'queue']);
+    Route::get('/clinical/doctor-workspace/readings', [DoctorWorkspaceController::class, 'readings']);
     Route::get('/clinical/admissions/{admission}', [ClinicalPortalController::class, 'doctorAdmission']);
     Route::get('/clinical/discharge-plans/{dischargePlan}', [ClinicalPortalController::class, 'showDischargePlan']);
 });
